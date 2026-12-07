@@ -335,7 +335,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 9px;
+      font-size: 11px;
       color: rgb(var(--n-64748b));
     }
     .bgm-row-name {
@@ -349,7 +349,7 @@
       text-overflow: ellipsis;
     }
     .bgm-row.is-current .bgm-row-name { color: rgb(var(--ac-200)); }
-    .bgm-row-dur { font-size: 10px; color: rgb(var(--n-64748b)); flex-shrink: 0; }
+    .bgm-row-dur { font-size: 11px; color: rgb(var(--n-64748b)); flex-shrink: 0; }
     .bgm-handle {
       width: 24px;
       height: 28px;
@@ -383,11 +383,11 @@
     .bgm-folder:hover { background: rgb(var(--n-1a2030)); }
     .bgm-folder-caret { width: 14px; flex: none; display: flex; align-items: center; justify-content: center; color: rgb(var(--n-64748b)); transition: transform .15s ease; }
     .bgm-folder.is-open .bgm-folder-caret { transform: rotate(90deg); }
-    .bgm-folder-name { min-width: 0; flex: 1; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-cbd5e1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bgm-folder-name { min-width: 0; flex: 1; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-cbd5e1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bgm-folder.is-current .bgm-folder-name { color: rgb(var(--ac-300)); }
     .bgm-folder.is-current .bgm-folder-caret { color: rgb(var(--ac-400)); }
     .bgm-folder-now { flex: none; display: flex; align-items: center; }
-    .bgm-folder-count { flex: none; min-width: 18px; padding: 0 5px; border-radius: 999px; font-size: 9px; line-height: 15px; text-align: center; color: rgb(var(--n-94a3b8)); background: rgb(var(--n-0e1118)); }
+    .bgm-folder-count { flex: none; min-width: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; line-height: 15px; text-align: center; color: rgb(var(--n-94a3b8)); background: rgb(var(--n-0e1118)); }
     .bgm-folder-add {
       flex: none; width: 22px; height: 22px; border-radius: 6px;
       display: flex; align-items: center; justify-content: center;
@@ -403,11 +403,11 @@
     .bgm-folder.is-drop { background: rgb(var(--ac-500) / .16); box-shadow: inset 0 0 0 1.5px rgb(var(--ac-400) / .8); }
     .bgm-folder + .bgm-row, .bgm-folder + .bgm-folder-empty { border-top: 0; }
     .bgm-folder ~ .bgm-row { padding-left: 16px; }
-    .bgm-folder-empty { height: 28px; display: flex; align-items: center; padding-left: 32px; font-size: 10px; color: rgb(var(--n-475569)); border-bottom: 1px solid rgb(var(--n-171c27)); }
+    .bgm-folder-empty { height: 28px; display: flex; align-items: center; padding-left: 32px; font-size: 11px; color: rgb(var(--n-475569)); border-bottom: 1px solid rgb(var(--n-171c27)); }
     .bgm-new-folder {
       width: calc(100% - 12px); margin: 6px; height: 26px; border-radius: 7px;
       display: flex; align-items: center; justify-content: center; gap: 5px;
-      font-size: 10px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-64748b));
+      font-size: 11px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-64748b));
       border: 1px dashed rgb(var(--n-2f3849));
       transition: color .12s ease, border-color .12s ease;
     }
@@ -490,17 +490,17 @@
       box-shadow: 0 0 18px rgba(245,158,11,.65), inset 0 1px 0 rgba(255,255,255,.4);
       transform: scale(.96);
     }
-    .duck-btn.duck-btn-head { font-size: 9px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+    .duck-btn.duck-btn-head { font-size: 11px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
     .strip-label {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: .06em;
       color: rgb(var(--n-94a3b8));
     }
     .strip-value {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
     }
 
@@ -611,7 +611,7 @@
       border-radius: 4px;
       border: 1px solid;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: .05em;
       transition: all .12s ease;
@@ -732,7 +732,7 @@
       color: rgb(var(--ac-300));
     }
     .placeholder-title { font-size: 11px; font-weight: 700; letter-spacing: .04em; }
-    .placeholder-sub { font-size: 10px; }
+    .placeholder-sub { font-size: 11px; }
 
     /* ダッキング中：BGMフェーダーの元の位置に黄色い印 */
     .vfader-mark {
@@ -753,7 +753,7 @@
     .strip-value.is-ducked { color: #fcd34d !important; }
 
     .duck-btn-2line {
-      font-size: 8px;
+      font-size: 11px;
       line-height: 1.15;
       padding: 3px 4px;
       text-align: center;
@@ -774,7 +774,7 @@
       background: rgb(var(--n-0f1219));
       color: rgb(var(--n-94a3b8));
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 700;
       line-height: 1;
     }
@@ -786,7 +786,7 @@
     /* OBS連携 */
     .obs-pill {
       display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 8px;
-      font-size: 10px; font-weight: 800; letter-spacing: .08em; color: rgb(var(--n-94a3b8));
+      font-size: 11px; font-weight: 800; letter-spacing: .08em; color: rgb(var(--n-94a3b8));
       background: rgb(var(--n-1a1f2b)); border: 1px solid rgb(var(--n-2c3445));
     }
     .obs-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--n-64748b)); }
@@ -794,7 +794,7 @@
     .obs-pill.is-connecting .obs-pill-dot, .obs-status.is-connecting::before { background: #eab308; }
     .obs-pill.is-error .obs-pill-dot, .obs-status.is-error::before { background: #ef4444; }
     .obs-pill.is-live { color: #fecaca; border-color: rgba(239,68,68,.6); }
-    .obs-status { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-94a3b8)); }
+    .obs-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-94a3b8)); }
     .obs-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--n-64748b)); }
     .obs-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
     .obs-check { width: 15px; height: 15px; accent-color: rgb(var(--ac-400)); flex: none; }
@@ -821,7 +821,7 @@
     /* しゃべってBGMが下がっている間、DUCKボタンを光らせる */
     .duck-pad.is-voice { box-shadow: 0 0 0 2px rgba(34,197,94,.65), 0 0 14px rgba(34,197,94,.35); }
     /* OBS ACTION があるパッドの札 */
-    .pad-yt-tag { padding: 0 3px; border-radius: 3px; font-size: 7.5px; font-weight: 900; letter-spacing: .04em; color: #fff; background: #ef4444; }
+    .pad-yt-tag { padding: 0 3px; border-radius: 3px; font-size: 9.5px; font-weight: 900; letter-spacing: .04em; color: #fff; background: #ef4444; }
     .yt-pill.is-live { color: #fecaca; border-color: rgb(239 68 68 / .6); }
     .yt-pill.is-live .obs-pill-dot { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
     .yt-pill.is-warn .obs-pill-dot { background: #fbbf24; }
@@ -831,7 +831,7 @@
     .yt-log li { display: flex; gap: 8px; color: rgb(var(--n-cbd5e1)); }
     .yt-log li span:first-child { color: rgb(var(--n-64748b)); font-variant-numeric: tabular-nums; }
     .yt-log li b { color: #fca5a5; }
-    .pad-obs-tag { padding: 0 3px; border-radius: 3px; font-size: 7.5px; font-weight: 900; letter-spacing: .04em; color: #0b0d11; background: #a78bfa; }
+    .pad-obs-tag { padding: 0 3px; border-radius: 3px; font-size: 9.5px; font-weight: 900; letter-spacing: .04em; color: #0b0d11; background: #a78bfa; }
 
     /* ホーム画面に追加のすすめ（iPhone・iPad） */
     html:not(.can-a2hs) .a2hs-only { display: none !important; }
@@ -896,13 +896,13 @@
       background: rgb(var(--n-1b202b)); border: 1px solid rgb(var(--ac-400) / .6); box-shadow: 0 10px 28px rgb(0 0 0 / .45);
     }
     .bgm-drop-hint b { display: block; font-size: 12px; font-weight: 800; color: rgb(var(--ac-200)); overflow: hidden; text-overflow: ellipsis; }
-    .bgm-drop-hint span { display: block; margin-top: 2px; font-size: 10px; color: rgb(var(--n-94a3b8)); white-space: normal; }
+    .bgm-drop-hint span { display: block; margin-top: 2px; font-size: 11px; color: rgb(var(--n-94a3b8)); white-space: normal; }
 
     /* 設定：BGMの下げ方・つなぎ方（1行に名前・スライダー・値） */
     .bgm-set-row { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 8px; font-size: 11px; color: rgb(var(--n-cbd5e1)); }
     .bgm-set-row > b { text-align: right; font-size: 11px; color: rgb(251 191 36); }
     .bgm-set-seg { grid-column: 2 / 4; display: flex; border: 1px solid rgb(var(--n-2a3242)); border-radius: 8px; overflow: hidden; }
-    .bgm-set-seg button { flex: 1; padding: 4px 0; font-size: 10.5px; font-weight: 700; color: rgb(var(--n-94a3b8)); }
+    .bgm-set-seg button { flex: 1; padding: 4px 0; font-size: 11px; font-weight: 700; color: rgb(var(--n-94a3b8)); }
     .bgm-set-seg button + button { border-left: 1px solid rgb(var(--n-2a3242)); }
     .bgm-set-seg button.is-on { color: rgb(var(--ac-200)); background: rgb(var(--ac-500) / .18); }
 
@@ -931,10 +931,10 @@
     @media (max-height: 500px) { .tour-tip { width: min(260px, calc(100vw - 24px)); } }   /* iPhone横：DECKの横に入るように */
     .tour-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
     .tour-title { font-size: 14px; font-weight: 800; color: rgb(var(--n-f1f5f9)); }
-    .tour-count { font-size: 10px; font-weight: 800; color: rgb(var(--n-64748b)); font-variant-numeric: tabular-nums; }
+    .tour-count { font-size: 11px; font-weight: 800; color: rgb(var(--n-64748b)); font-variant-numeric: tabular-nums; }
     .tour-text b { color: rgb(var(--ac-200)); font-weight: 800; }
     .tour-list { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 3px; margin-top: 2px; }
-    .tour-list dt { font-size: 10.5px; font-weight: 800; color: rgb(var(--ac-200)); white-space: nowrap; }
+    .tour-list dt { font-size: 11px; font-weight: 800; color: rgb(var(--ac-200)); white-space: nowrap; }
     .tour-actions { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
     .tour-skip { margin-right: auto; padding: 4px 2px; font-size: 11px; font-weight: 700; color: rgb(var(--n-94a3b8)); }
     .tour-skip:hover { color: rgb(var(--n-e2e8f0)); }
@@ -947,12 +947,12 @@
     @media (prefers-reduced-motion: reduce) { .tour-hole, .tour-tip { transition: none; } }
 
     /* テスト版の目印 */
-    .dev-badge { flex: none; padding: 1px 6px; border-radius: 5px; font-size: 10px; font-weight: 900; letter-spacing: .1em; color: #1a1205; background: #fbbf24; box-shadow: 0 0 10px rgba(251,191,36,.45); }
+    .dev-badge { flex: none; padding: 1px 6px; border-radius: 5px; font-size: 11px; font-weight: 900; letter-spacing: .1em; color: #1a1205; background: #fbbf24; box-shadow: 0 0 10px rgba(251,191,36,.45); }
 
     /* ---- サンプラー（REC） ---- */
     .rec-arm-btn, .edit-rec-open {
       display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px;
-      font-size: 10px; font-weight: 800; letter-spacing: .08em; color: rgb(var(--n-cbd5e1));
+      font-size: 11px; font-weight: 800; letter-spacing: .08em; color: rgb(var(--n-cbd5e1));
       background: rgb(var(--n-11141b)); border: 1px solid rgb(var(--n-2a3242));
       transition: background-color .12s ease, border-color .12s ease, color .12s ease;
     }
@@ -971,11 +971,11 @@
     }
     .rec-bar.is-recording { background: rgba(239,68,68,.16); }
     .rec-src { display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: rgb(var(--n-0b0d11)); border: 1px solid rgb(var(--n-262c3a)); flex: none; }
-    .rec-src button { padding: 2px 8px; border-radius: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-64748b)); }
+    .rec-src button { padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-64748b)); }
     .rec-src button.is-active { color: #fecaca; background: rgba(239,68,68,.22); box-shadow: inset 0 0 0 1px rgba(248,113,113,.55); }
     .rec-src button:disabled { opacity: .5; }
     .rec-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
-    .rec-status { min-width: 0; font-size: 10.5px; font-weight: 700; color: #fecaca; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rec-status { min-width: 0; font-size: 11px; font-weight: 700; color: #fecaca; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .rec-meter { flex: 1; min-width: 30px; max-width: 120px; height: 5px; border-radius: 3px; background: rgb(var(--n-0b0d11)); overflow: hidden; }
     .rec-meter > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #eab308 70%, #ef4444); transition: width .06s linear; }
     .rec-cancel { flex: none; width: 24px; height: 24px; border-radius: 6px; font-size: 15px; line-height: 1; color: rgb(var(--n-94a3b8)); }
@@ -991,7 +991,7 @@
     }
     .pad-rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: recBlink 1s steps(2, start) infinite; }
     .pad-rec-time { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800; color: #fff; }
-    .pad-rec-sub { font-size: 9px; font-weight: 800; letter-spacing: .06em; color: #fecaca; line-height: 1.3; }
+    .pad-rec-sub { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #fecaca; line-height: 1.3; }
 
     /* 編集画面：録音と波形 */
     .edit-rec { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px; border-radius: 9px; background: rgba(239,68,68,.07); border: 1px solid rgba(239,68,68,.35); }
@@ -1001,7 +1001,7 @@
     .edit-rec-time { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: rgb(var(--n-cbd5e1)); min-width: 40px; }
     .edit-trim { display: flex; flex-direction: column; gap: 6px; }
     .edit-trim-canvas { width: 100%; height: 64px; border-radius: 8px; background: #07090d; border: 1px solid rgb(var(--n-2a3242)); touch-action: none; cursor: ew-resize; }
-    .edit-trim-btn { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; color: rgb(var(--n-cbd5e1)); background: rgb(var(--n-1c2230)); border: 1px solid rgb(var(--n-30384b)); }
+    .edit-trim-btn { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; color: rgb(var(--n-cbd5e1)); background: rgb(var(--n-1c2230)); border: 1px solid rgb(var(--n-30384b)); }
     .edit-trim-btn:hover { border-color: rgb(var(--ac-500) / .6); }
 
     /* 設定：SEパッドのキーの並び（4×4の小さな図） */
@@ -1012,13 +1012,13 @@
     }
     .keymap-btn:hover { border-color: rgb(var(--n-3a4458)); }
     .keymap-btn.is-on { border-color: rgb(var(--ac-400) / .8); background: rgb(var(--ac-500) / .10); box-shadow: 0 0 0 1px rgb(var(--ac-400) / .35); }
-    .keymap-name { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-94a3b8)); }
+    .keymap-name { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-94a3b8)); }
     .keymap-btn.is-on .keymap-name { color: rgb(var(--ac-300)); }
     .keymap-grid { display: grid; grid-template-columns: repeat(4, 22px); gap: 3px; }
     .keymap-grid span {
       height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 3px;
       border: 1px solid rgb(var(--n-334155)); background: rgb(var(--n-181c26)); color: rgb(var(--n-cbd5e1));
-      font-family: 'JetBrains Mono', monospace; font-size: 8.5px; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
     }
 
     /* BGMが空の時の案内と、無効になった操作ボタン */
@@ -1046,7 +1046,7 @@
       border-radius: 6px;
       border: 1px solid;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: .05em;
       transition: all .12s ease;
@@ -1085,7 +1085,7 @@
       opacity: .35;
       transition: opacity .12s ease, box-shadow .12s ease;
     }
-    .eq-pad-name { font-size: 10px; font-weight: 800; line-height: 1.2; }
+    .eq-pad-name { font-size: 11px; font-weight: 800; line-height: 1.2; }
     .eq-pad.is-active {
       color: #fff;
       border-color: var(--eq-color);
@@ -1157,10 +1157,10 @@
     #deviceShell.is-layout-edit:not(.is-compact) .tile-leaf .tile-overlay { display: flex; }
     .tile-overlay.is-source { opacity: .35; }
     .tile-ov-name { font-size: 13px; font-weight: 800; letter-spacing: .1em; color: rgb(var(--n-e2e8f0)); text-align: center; }
-    .tile-ov-hint { font-size: 10px; color: rgb(var(--n-94a3b8)); }
+    .tile-ov-hint { font-size: 11px; color: rgb(var(--n-94a3b8)); }
     .tile-ov-actions { display: flex; gap: 6px; margin-top: 2px; }
     .tile-ov-actions button {
-      padding: 4px 10px; border-radius: 7px; font-size: 10px; font-weight: 800; letter-spacing: .06em;
+      padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 800; letter-spacing: .06em;
       color: rgb(var(--n-cbd5e1)); background: rgb(var(--n-141821)); border: 1px solid rgb(var(--n-2f3848)); cursor: pointer;
     }
     .tile-ov-actions button:hover { color: #fff; border-color: rgb(var(--ac-400) / .7); }
@@ -1196,10 +1196,10 @@
     }
     #deviceShell.is-layout-edit:not(.is-compact) .layout-bar { display: flex; }
     .layout-bar-title { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: rgb(var(--ac-300)); }
-    .layout-bar-hint { font-size: 10px; color: rgb(var(--n-94a3b8)); }
+    .layout-bar-hint { font-size: 11px; color: rgb(var(--n-94a3b8)); }
     .layout-bar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .layout-btn, .layout-chip {
-      height: 26px; padding: 0 10px; border-radius: 7px; font-size: 10px; font-weight: 800; letter-spacing: .06em;
+      height: 26px; padding: 0 10px; border-radius: 7px; font-size: 11px; font-weight: 800; letter-spacing: .06em;
       color: rgb(var(--n-cbd5e1)); background: rgb(var(--n-161b25)); border: 1px solid rgb(var(--n-2c3445)); cursor: pointer; white-space: nowrap;
     }
     .layout-btn:hover, .layout-chip:hover { color: #fff; border-color: rgb(var(--ac-400) / .6); }
@@ -1216,7 +1216,7 @@
     @container (max-width: 520px) {
       #panel-fx .fx-display { width: 92px; font-size: 12px; letter-spacing: .04em; }
       #panel-fx .fx-btn-num { display: none; }
-      #panel-fx .fx-side-btn { width: 50px; font-size: 9px; }
+      #panel-fx .fx-side-btn { width: 50px; font-size: 11px; }
       #panel-fx .fx-side { width: 50px; }
       #panel-fx .fx-side .fx-side-btn { width: 100%; }
     }
@@ -1229,7 +1229,7 @@
     }
     .col-tabs button {
       flex: 1; padding: 5px 0; border-radius: 6px;
-      font-size: 10px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-64748b));
+      font-size: 11px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-64748b));
       transition: color .12s ease, background-color .12s ease;
     }
     .col-tabs button:hover { color: rgb(var(--n-cbd5e1)); }
@@ -1257,12 +1257,12 @@
 
     /* ===== PITCH DECK（BGMの速さ・音程） ===== */
     .pitch-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .pitch-label { width: 40px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-94a3b8)); }
-    .pitch-value { width: 46px; flex-shrink: 0; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: rgb(var(--n-cbd5e1)); }
+    .pitch-label { width: 40px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-94a3b8)); }
+    .pitch-value { width: 46px; flex-shrink: 0; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: rgb(var(--n-cbd5e1)); }
     .pitch-value.is-on { color: rgb(var(--ac-300)); }
     .pitch-mini {
       flex-shrink: 0; height: 24px; min-width: 26px; padding: 0 6px; border-radius: 6px;
-      font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 800; color: rgb(var(--n-94a3b8));
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: rgb(var(--n-94a3b8));
       border: 1px solid rgb(var(--n-2a3242)); background: rgb(var(--n-10131b));
     }
     .pitch-mini:hover { color: #fff; border-color: rgb(var(--ac-500) / .6); }
@@ -1313,7 +1313,7 @@
       background: rgb(var(--n-10131b));
       color: rgb(var(--n-94a3b8));
       font-family: 'Inter', sans-serif;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       line-height: 1;
       display: inline-flex;
@@ -1323,6 +1323,40 @@
       transition: color .12s ease, border-color .12s ease, background-color .12s ease;
     }
     .help-btn::before { content: ''; position: absolute; inset: -7px; }   /* 指で押しやすいよう、反応する範囲を広げる */
+    /* 指で操作する端末（iPad・iPhone など）：小さいボタンの周りに透明な押せる範囲を付ける（見た目は変えない）
+       --hit-y／--hit-x は上下／左右にどれだけ広げるか。隣のボタンと重ならない量にしている */
+    @media (pointer: coarse) {
+      .help-btn::before { inset: -14px; }
+      :is(#btnOpenSettings, #btnYtPill, #btnObsPill, #btnWakeLock, #btnLayoutEdit, #btnAccount, #btnPerfLock, #btnPanicMini,
+          #btnLayoutIpad, #btnLayoutIphone, .col-tabs button, #btnBgmPrev, #btnBgmPlay, #btnBgmNext, #btnBgmRepeat, #btnBgmXfade,
+          #btnAddBgm, #btnRecArm, #btnEqToggle, #btnDuckToggle, #btnRenameBank, .bgm-folder-add, #btnTempoRange, #btnTempoReset,
+          #fxTargetGroup button, #btnFxLink, #keyPads .key-pad, #bankTabs button, .bgm-new-folder, #btnFxOrder) { position: relative; }
+      :is(#btnOpenSettings, #btnYtPill, #btnObsPill, #btnWakeLock, #btnLayoutEdit, #btnAccount, #btnPerfLock, #btnPanicMini,
+          #btnLayoutIpad, #btnLayoutIphone, .col-tabs button, #btnBgmPrev, #btnBgmPlay, #btnBgmNext, #btnBgmRepeat, #btnBgmXfade,
+          #btnAddBgm, #btnRecArm, #btnEqToggle, #btnDuckToggle, #btnRenameBank, .bgm-folder-add, #btnTempoRange, #btnTempoReset,
+          #fxTargetGroup button, #btnFxLink, #keyPads .key-pad, #bankTabs button, .bgm-new-folder, #btnFxOrder)::after {
+        content: ''; position: absolute; inset: calc(-1 * var(--hit-y, 6px)) calc(-1 * var(--hit-x, 3px));
+      }
+      :is(#btnOpenSettings, #btnYtPill, #btnObsPill, #btnWakeLock, #btnLayoutEdit, #btnAccount, #btnPerfLock, #btnPanicMini, #btnLayoutIpad, #btnLayoutIphone) { --hit-y: 7px; --hit-x: 3px; }
+      :is(#btnAddBgm, #btnRecArm, #btnEqToggle, #btnDuckToggle, #btnRenameBank, .bgm-folder-add, #btnTempoRange, #btnTempoReset) { --hit-y: 8px; --hit-x: 3px; }
+      :is(.col-tabs button, #keyPads .key-pad) { --hit-y: 6px; --hit-x: 0px; }
+      :is(#btnBgmPrev, #btnBgmPlay, #btnBgmNext, #btnBgmRepeat, #btnBgmXfade) { --hit-y: 6px; --hit-x: 2px; }
+      :is(#fxTargetGroup button, #btnFxLink) { --hit-y: 2px; --hit-x: 10px; }
+      .bgm-new-folder { --hit-y: 8px; --hit-x: 0px; }
+      #btnFxOrder { --hit-y: 0px; --hit-x: 6px; }
+      #bankTabs button { --hit-y: 4px; --hit-x: 0px; }
+      /* パッドの ✎ は見た目も大きく（押せる範囲は広げない：まわりはパッド本体なので、鳴らしたいのに編集が開くのを防ぐ） */
+      #padGrid .pad-edit-btn { width: 32px; height: 32px; }
+      #padGrid .pad-edit-btn svg { width: 15px; height: 15px; }
+      #padGrid[data-density="xs"] .pad-edit-btn { width: 26px; height: 26px; }
+      @container (max-width: 100px) {
+        #padGrid .pad-edit-btn { width: 28px; height: 28px; }
+      }
+    }
+    @container (max-width: 100px) {
+      .pad-mode-badge.is-default { display: none; }
+      .pad-mode-badge { padding-left: 3px; padding-right: 3px; letter-spacing: 0; }
+    }
     .help-btn:hover { color: #fff; border-color: rgb(var(--ac-400) / .7); background: rgb(var(--ac-500) / .12); }
     #deviceShell.is-locked .help-btn { display: none; }
     .help-sheet { max-height: 88vh; }
@@ -1376,11 +1410,11 @@
     .fx-side { width: 58px; flex: none; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
     .fx-side-gap { flex: 1 1 0; min-height: 0; }
     .fx-target.fx-target-col { flex-direction: column; flex: none; border-radius: 10px; padding: 3px; gap: 3px; }
-    .fx-target.fx-target-col button { width: 100%; height: 22px; padding: 0; border-radius: 7px; font-size: 10px; }
+    .fx-target.fx-target-col button { width: 100%; height: 22px; padding: 0; border-radius: 7px; font-size: 11px; }
     /* LINK：ONの間は BGM／ALL／SE が全FX共通 */
     .fx-target.fx-target-col .fx-link-btn {
       height: 17px; display: flex; align-items: center; justify-content: center; gap: 3px;
-      font-size: 8.5px; letter-spacing: .08em; color: rgb(var(--n-64748b));
+      font-size: 11px; letter-spacing: .08em; color: rgb(var(--n-64748b));
       border: 1px dashed rgb(var(--n-2f3849));
     }
     .fx-target.fx-target-col .fx-link-btn:hover { color: rgb(var(--n-cbd5e1)); }
@@ -1389,7 +1423,7 @@
     html.tone-light .fx-target.fx-target-col .fx-link-btn.is-on { color: #fff; }
     .fx-side .fx-side-btn { width: 100%; flex: 0 1 58px; min-height: 28px; max-height: 58px; }
     .fx-target button {
-      font-size: 9px; font-weight: 800; letter-spacing: .04em; padding: 3px 8px; border-radius: 5px;
+      font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 3px 8px; border-radius: 5px;
       color: rgb(var(--n-64748b)); transition: color .12s ease, background-color .12s ease, box-shadow .12s ease;
     }
     .fx-target button:hover { color: rgb(var(--n-cbd5e1)); }
@@ -1437,7 +1471,7 @@
     .fx-btn-row.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
     .fx-btn-row.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px); mask-image: linear-gradient(90deg, transparent, #000 28px); }
     .fx-btn-row.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
-    .fx-btn-row .fx-btn { flex: none; width: 74px; }
+    .fx-btn-row .fx-btn { flex: none; width: 84px; }
     /* 並び替えボタン（≡） */
     .fx-order-btn {
       flex: none;
@@ -1459,7 +1493,7 @@
 
     /* FXの並び替えリスト（BGMリストと同じく ≡ をドラッグ） */
     .fxo-sheet { max-height: 86vh; }
-    .fxo-hint { padding: 8px 16px 6px; font-size: 10px; color: rgb(var(--n-64748b)); }
+    .fxo-hint { padding: 8px 16px 6px; font-size: 11px; color: rgb(var(--n-64748b)); }
     .fxo-hint b { color: rgb(var(--n-94a3b8)); }
     .fxo-list { position: relative; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 8px; }
     .fxo-row {
@@ -1482,13 +1516,13 @@
       background: rgb(var(--n-1b2130));
       box-shadow: 0 8px 20px rgba(0,0,0,.55), 0 0 0 1px rgb(var(--ac-500) / .5);
     }
-    .fxo-num { width: 18px; flex: none; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: rgb(var(--n-4b5568)); }
+    .fxo-num { width: 18px; flex: none; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: rgb(var(--n-4b5568)); }
     .fxo-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--fx-color); box-shadow: 0 0 8px var(--fx-color); }
     .fxo-pick { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 1px; padding: 4px 0; }
     .fxo-name { font-size: 12px; font-weight: 800; letter-spacing: .04em; color: rgb(var(--n-e2e8f0)); }
     .fxo-row.is-selected .fxo-name { color: rgb(var(--ac-200)); }
-    .fxo-desc { max-width: 100%; font-size: 10px; color: rgb(var(--n-64748b)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fxo-tag { flex: none; padding: 0 4px; border-radius: 3px; font-size: 8px; font-weight: 800; line-height: 13px; letter-spacing: .04em; }
+    .fxo-desc { max-width: 100%; font-size: 11px; color: rgb(var(--n-64748b)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fxo-tag { flex: none; padding: 0 4px; border-radius: 3px; font-size: 9.5px; font-weight: 800; line-height: 13px; letter-spacing: .04em; }
     .fxo-tag.hold { color: #1a1205; background: #fbbf24; }
     .fxo-tag.tgt { color: rgb(var(--n-0b0d11)); background: rgb(var(--n-94a3b8)); }
     .fxo-handle {
@@ -1525,14 +1559,14 @@
     }
     .fx-btn:hover { border-color: rgb(var(--n-3a4458)); color: rgb(var(--n-cbd5e1)); }
     .fx-btn:active { transform: scale(.96); }
-    .fx-btn-top { display: flex; align-items: center; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 8px; font-weight: 700; color: rgb(var(--n-4b5568)); letter-spacing: .06em; }
+    .fx-btn-top { display: flex; align-items: center; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: rgb(var(--n-64748b)); letter-spacing: .04em; }
     .fx-btn-led { width: 5px; height: 5px; border-radius: 50%; background: rgb(var(--n-2a3242)); transition: background-color .12s ease, box-shadow .12s ease; }
-    .fx-btn-name { font-size: 10px; font-weight: 800; line-height: 1.15; letter-spacing: .04em; word-break: keep-all; }
+    .fx-btn-name { font-size: 11px; font-weight: 800; line-height: 1.15; letter-spacing: .02em; word-break: keep-all; white-space: nowrap; }
     /* そのFXのHOLDがONのときだけ「HOLD」の札を出す */
-    .fx-btn-hold { display: none; margin-left: 2px; padding: 0 3px; border-radius: 3px; font-size: 7px; line-height: 10px; letter-spacing: .04em; color: #1a1205; background: #fbbf24; }
+    .fx-btn-hold { display: none; margin-left: 2px; padding: 0 3px; border-radius: 3px; font-size: 9.5px; line-height: 10px; letter-spacing: .04em; color: #1a1205; background: #fbbf24; }
     .fx-btn.is-held .fx-btn-hold { display: inline-block; }
     /* BGM以外にかけているFXは「ALL」「SE」の札を出す */
-    .fx-btn-tgt { margin-left: 2px; padding: 0 3px; border-radius: 3px; font-size: 7px; line-height: 10px; letter-spacing: .04em; color: rgb(var(--n-0b0d11)); background: rgb(var(--n-94a3b8)); }
+    .fx-btn-tgt { margin-left: 2px; padding: 0 3px; border-radius: 3px; font-size: 9.5px; line-height: 10px; letter-spacing: .04em; color: rgb(var(--n-0b0d11)); background: rgb(var(--n-94a3b8)); }
     .fx-btn.is-active {
       color: #fff;
       border-color: rgb(var(--ac-400) / .75);
@@ -1570,8 +1604,8 @@
       position: absolute; left: 0; right: 0; text-align: center; pointer-events: none;
       font-family: 'JetBrains Mono', monospace; font-weight: 800;
     }
-    .fx-depth-label { top: 6px; font-size: 8px; line-height: 1.15; letter-spacing: .04em; color: rgb(var(--n-94a3b8)); }
-    .fx-depth-value { bottom: 5px; font-size: 10px; color: rgb(var(--n-e2e8f0)); }
+    .fx-depth-label { top: 6px; font-size: 11px; line-height: 1.15; letter-spacing: .04em; color: rgb(var(--n-94a3b8)); margin: 0 4px; padding: 1px 0; border-radius: 4px; background: rgb(var(--n-0b0d11) / .72); }
+    .fx-depth-value { bottom: 5px; font-size: 11px; color: rgb(var(--n-e2e8f0)); }
 
     /* XYパッド本体 */
     .fx-pad {
@@ -1595,7 +1629,7 @@
       box-shadow: 0 0 0 1px rgb(var(--ac-400) / .2), 0 0 24px rgb(var(--ac-500) / .25), inset 0 0 36px rgb(var(--ac-500) / .08);
     }
     .fx-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .fx-axis { position: absolute; font-size: 9px; font-weight: 700; color: rgb(var(--n-475569)); pointer-events: none; white-space: nowrap; }
+    .fx-axis { position: absolute; font-size: 11px; font-weight: 700; color: rgb(var(--n-64748b)); pointer-events: none; white-space: nowrap; }
     .fx-axis-x0 { left: 8px; bottom: 5px; }
     .fx-axis-x1 { right: 8px; bottom: 5px; }
     .fx-axis-y { left: 4px; top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; letter-spacing: .06em; }
@@ -1624,7 +1658,7 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: .06em;
       touch-action: manipulation;
@@ -1639,7 +1673,7 @@
       background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
       box-shadow: 0 0 16px rgba(245,158,11,.5), inset 0 1px 0 rgba(255,255,255,.4);
     }
-    .fx-bpm { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: rgb(var(--ac-300)); letter-spacing: 0; }
+    .fx-bpm { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: rgb(var(--ac-300)); letter-spacing: 0; }
     .fx-tempo-led { width: 5px; height: 5px; border-radius: 50%; background: rgb(var(--n-2a3242)); }
     .fx-tempo-led.is-beat { background: rgb(var(--ac-300)); box-shadow: 0 0 8px rgb(var(--ac-400)); }
 
@@ -1777,7 +1811,7 @@
           </svg>
           <span class="hidden md:inline">PERFORMANCE LOCK</span>
           <span class="md:hidden">LOCK</span>
-          <span id="lockStatePill" class="px-1.5 py-0.5 rounded text-[9px] font-mono-num bg-slate-800 text-slate-400">OFF</span>
+          <span id="lockStatePill" class="px-1.5 py-0.5 rounded text-[11px] font-mono-num bg-slate-800 text-slate-400">OFF</span>
         </button>
 
         <!-- Googleドライブ同期（ログイン・同期状態の表示） -->
@@ -1841,10 +1875,10 @@
                 <span class="w-2 h-2 rounded-full bg-accent-400 shadow-[0_0_8px_rgb(var(--ac-400))] shrink-0"></span>
                 <span class="text-[11px] font-bold tracking-wider text-slate-200 whitespace-nowrap">BGM DECK</span>
                 <button type="button" class="help-btn" data-help="bgm" title="BGM DECKの使い方" aria-label="BGM DECKの使い方">?</button>
-                <span id="bgmCount" class="text-[9px] font-mono-num text-slate-500 whitespace-nowrap"></span>
+                <span id="bgmCount" class="text-[11px] font-mono-num text-slate-500 whitespace-nowrap min-w-0 overflow-hidden text-ellipsis"></span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button id="btnAddBgm" type="button" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-accent-500/15 hover:bg-accent-500/25 text-accent-300 border border-accent-500/40 transition-colors cursor-pointer">
+                <button id="btnAddBgm" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-accent-500/15 hover:bg-accent-500/25 text-accent-300 border border-accent-500/40 transition-colors cursor-pointer">
                   + ADD BGM
                 </button>
                 <button type="button" class="panel-pin" data-pin="bgm" title="元の位置に戻す" aria-label="BGM DECKを元の位置に戻す"></button>
@@ -1869,20 +1903,20 @@
                   <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                 </button>
               </div>
-              <button id="btnBgmXfade" type="button" class="px-2 py-1 rounded text-[10px] font-bold border transition-all bg-violet-500/20 text-violet-300 border-violet-500/40">X-FADE</button>
+              <button id="btnBgmXfade" type="button" class="px-2 py-1 rounded text-[11px] font-bold border transition-all bg-violet-500/20 text-violet-300 border-violet-500/40">X-FADE</button>
             </div>
 
             <!-- シークバー＋リピート -->
             <div class="flex items-center gap-1.5">
-              <span id="bgmElapsed" class="text-[10px] font-mono-num text-slate-400 shrink-0">00:00</span>
+              <span id="bgmElapsed" class="text-[11px] font-mono-num text-slate-400 shrink-0">00:00</span>
               <input id="bgmSeek" type="range" min="0" max="1000" value="0" class="pro-fader seek-fader flex-1 min-w-0" aria-label="再生位置">
-              <span id="bgmDuration" class="text-[10px] font-mono-num text-slate-400 shrink-0">--:--</span>
+              <span id="bgmDuration" class="text-[11px] font-mono-num text-slate-400 shrink-0">--:--</span>
               <button id="btnBgmRepeat" type="button" class="repeat-btn relative w-8 h-8 shrink-0 rounded-lg border flex items-center justify-center active:scale-95 transition-all">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                   <path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path>
                   <path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path>
                 </svg>
-                <span id="repeatOneBadge" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-accent-400 text-slate-950 text-[8px] font-black font-mono-num leading-[14px] text-center">1</span>
+                <span id="repeatOneBadge" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-accent-400 text-slate-950 text-[11px] font-black font-mono-num leading-[14px] text-center">1</span>
               </button>
             </div>
             <div class="panel-resize" data-resize="bgm" title="ドラッグで大きさを変更"></div>
@@ -1902,7 +1936,7 @@
                 <span class="w-2 h-2 rounded-full bg-violet-400 shadow-[0_0_8px_#a78bfa] shrink-0"></span>
                 <span class="text-[11px] font-bold tracking-wider text-slate-200 whitespace-nowrap">EQ DECK</span>
                 <button type="button" class="help-btn" data-help="eq" title="EQ DECKの使い方" aria-label="EQ DECKの使い方">?</button>
-                <span class="text-[9px] font-mono-num text-slate-500 whitespace-nowrap">BGM</span>
+                <span class="text-[11px] font-mono-num text-slate-500 whitespace-nowrap">BGM</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button id="btnEqToggle" type="button" aria-pressed="true" title="EQ全体のON/OFF（かけた音とかけない音を聞き比べられます）" class="eq-toggle is-on">EQ ON</button>
@@ -1962,7 +1996,7 @@
                 <span class="panel-grip"></span>
                 <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0"></span>
                 <span class="text-[11px] font-bold tracking-wider text-slate-200 whitespace-nowrap">PITCH DECK</span>
-                <span class="text-[9px] font-mono-num text-slate-500 whitespace-nowrap">BGM</span>
+                <span class="text-[11px] font-mono-num text-slate-500 whitespace-nowrap">BGM</span>
                 <button type="button" class="help-btn" data-help="pitch" title="PITCH DECKの使い方" aria-label="PITCH DECKの使い方">?</button>
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -2022,7 +2056,7 @@
                 <div id="bankTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0"></div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <span class="hidden xl:inline text-[10px] text-slate-500">DROP AUDIO FILES ONTO PADS</span>
+                <span class="hidden xl:inline text-[11px] text-slate-500">DROP AUDIO FILES ONTO PADS</span>
                 <button id="btnRecArm" type="button" class="rec-arm-btn" aria-pressed="false" title="REC：押してからパッドをタップすると、その場で録音してパッドに入れます"><span class="rec-arm-dot"></span>REC</button>
                 <button type="button" class="panel-pin" data-pin="se" title="元の位置に戻す" aria-label="SE DECKを元の位置に戻す"></button>
               </div>
@@ -2064,7 +2098,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <span class="hidden lg:inline text-[10px] text-slate-500">TOUCH TO APPLY</span>
+                <span class="hidden lg:inline text-[11px] text-slate-500">TOUCH TO APPLY</span>
                 <button type="button" class="panel-pin" data-pin="fx" title="元の位置に戻す" aria-label="FX PADを元の位置に戻す"></button>
               </div>
             </div>
@@ -2121,11 +2155,11 @@
               <div class="panel-head flex items-center justify-between gap-1 mb-1.5">
                 <div class="flex items-center gap-1.5">
                   <span class="panel-grip"></span>
-                  <span class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">MIXER</span>
+                  <span class="text-[11px] font-bold tracking-widest text-slate-400 uppercase">MIXER</span>
                   <button type="button" class="help-btn" data-help="mixer" title="MIXERの使い方" aria-label="MIXERの使い方">?</button>
                 </div>
                 <div class="flex items-center gap-1">
-                  <span id="peakBadge" class="text-[9px] font-mono-num font-bold px-1.5 py-0.5 rounded bg-[rgb(var(--n-0d1016))] text-slate-500 border border-[rgb(var(--n-262c3a))]">PEAK</span>
+                  <span id="peakBadge" class="text-[11px] font-mono-num font-bold px-1.5 py-0.5 rounded bg-[rgb(var(--n-0d1016))] text-slate-500 border border-[rgb(var(--n-262c3a))]">PEAK</span>
                   <button type="button" class="panel-pin" data-pin="mixer" title="元の位置に戻す" aria-label="MIXERを元の位置に戻す"></button>
                 </div>
               </div>
@@ -2160,7 +2194,7 @@
                     </svg>
                     <span class="text-[11px] font-black tracking-wider text-white leading-none">PANIC</span>
                     <span class="text-[11px] font-black tracking-wider text-white leading-none">STOP</span>
-                    <span class="pc-only text-[8px] font-mono-num font-bold text-red-100/80 leading-none">Esc</span>
+                    <span class="pc-only text-[11px] font-mono-num font-bold text-red-100/80 leading-none">Esc</span>
                   </button>
                   <button id="btnManualDuck" type="button" aria-pressed="false" title="DUCK：押している間だけBGMを下げる（離すと元に戻る）" class="duck-pad square-btn is-off">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -2168,7 +2202,7 @@
                       <path d="M17 7v9"></path><path d="M14 13l3 3 3-3"></path>
                     </svg>
                     <span class="text-[12px] font-black tracking-wider leading-none">DUCK</span>
-                    <span class="text-[8px] font-bold leading-none opacity-80">BGM↓</span>
+                    <span class="text-[11px] font-bold leading-none opacity-80">BGM↓</span>
                   </button>
                 </div>
               </div>
@@ -2218,7 +2252,7 @@
         <div class="bg-[rgb(var(--n-10131b))] border border-[rgb(var(--n-262c3a))] rounded-xl p-3 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-300">音源ファイル</span>
-            <span id="editSourceBadge" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-accent-500/20 text-accent-300 border border-accent-500/40">SYNTH</span>
+            <span id="editSourceBadge" class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-accent-500/20 text-accent-300 border border-accent-500/40">SYNTH</span>
           </div>
           <div id="editSourceName" class="text-xs text-slate-400 truncate">内蔵シンセ: applause</div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -2244,7 +2278,7 @@
           <div id="editTrim" class="edit-trim hidden">
             <canvas id="editTrimCanvas" class="edit-trim-canvas"></canvas>
             <div class="flex items-center justify-between gap-2">
-              <span id="editTrimInfo" class="text-[10px] font-mono-num text-slate-400">0.00s – 0.00s</span>
+              <span id="editTrimInfo" class="text-[11px] font-mono-num text-slate-400">0.00s – 0.00s</span>
               <div class="flex items-center gap-1.5">
                 <button id="btnTrimPreview" type="button" class="edit-trim-btn">▶ PREVIEW</button>
                 <button id="btnTrimReset" type="button" class="edit-trim-btn">RESET</button>
@@ -2299,18 +2333,18 @@
             <span class="text-slate-400">ピッチ (PITCH)</span>
             <span class="flex items-center gap-2">
               <span id="editPadPitchVal" class="font-mono-num text-accent-300">0</span>
-              <button id="btnPadPitchReset" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-bold text-slate-400 border border-[rgb(var(--n-2a3242))] hover:text-slate-50">0に戻す</button>
+              <button id="btnPadPitchReset" type="button" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-slate-400 border border-[rgb(var(--n-2a3242))] hover:text-slate-50">0に戻す</button>
             </span>
           </div>
           <input id="editPadPitch" type="range" min="-12" max="12" step="1" value="0" class="pro-fader accent-cyan w-full">
-          <p class="text-[10px] text-slate-500 mt-1">半音単位（±12で1オクターブ）。音声ファイルは高くすると短く、低くすると長くなります</p>
+          <p class="text-[11px] text-slate-500 mt-1">半音単位（±12で1オクターブ）。音声ファイルは高くすると短く、低くすると長くなります</p>
         </div>
 
         <!-- OBS ACTION（OBS連携中、パッドを押すとOBSも動かす） -->
         <div class="edit-obs obs-only">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <label class="text-xs font-bold text-slate-400" for="editObsType">OBS ACTION</label>
-            <span id="editObsState" class="text-[10px] text-slate-500"></span>
+            <span id="editObsState" class="text-[11px] text-slate-500"></span>
           </div>
           <select id="editObsType" class="edit-obs-input w-full">
             <option value="none">なし</option>
@@ -2327,7 +2361,7 @@
           </div>
           <datalist id="obsSceneList"></datalist>
           <datalist id="obsSourceList"></datalist>
-          <p class="text-[10px] text-slate-500 mt-1">OBSとつないでいるときだけ動きます（右上の OBS ボタン）。シーン名を空にすると、そのとき映しているシーンのソースを動かします</p>
+          <p class="text-[11px] text-slate-500 mt-1">OBSとつないでいるときだけ動きます（右上の OBS ボタン）。シーン名を空にすると、そのとき映しているシーンのソースを動かします</p>
         </div>
 
         <!-- YouTubeのコメントで鳴らす（コメントがパッドの名前と同じとき） -->
@@ -2336,7 +2370,7 @@
             <input id="editYtComment" type="checkbox" class="obs-check">
             YouTubeのコメントで鳴らす
           </label>
-          <p class="text-[10px] text-slate-500 mt-1">コメントがこのパッドの名前と同じとき、1回鳴らします（右上の YT ボタンでつなぎます）。OBS ACTION は動かしません</p>
+          <p class="text-[11px] text-slate-500 mt-1">コメントがこのパッドの名前と同じとき、1回鳴らします（右上の YT ボタンでつなぎます）。OBS ACTION は動かしません</p>
         </div>
       </div>
 
@@ -2365,7 +2399,7 @@
           </svg>
         </button>
       </div>
-      <div class="settings-body p-4 space-y-3 sm:space-y-4">
+      <div class="settings-body px-4 py-3 space-y-3 sm:space-y-4">
         <!-- 広い画面は2列：左＝見た目、右＝操作 -->
         <div class="grid sm:grid-cols-2 gap-3 sm:gap-4 items-start">
         <div class="space-y-3">
@@ -2381,7 +2415,7 @@
             <input id="toneTint" type="checkbox" class="w-4 h-4 accent-cyan-500">
             テーマカラーの色味を背景にも少し乗せる
           </label>
-          <p class="text-[10px] text-slate-500 leading-relaxed">AUTO：iPhone・iPad・PCのダーク／ライトの設定に合わせて自動で切り替えます</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">AUTO：iPhone・iPad・PCのダーク／ライトの設定に合わせて自動で切り替えます</p>
         </div>
 
         <!-- OBS連携は別の画面（PCだけ） -->
@@ -2390,7 +2424,7 @@
             <div class="text-xs font-bold text-accent-300">OBS連携</div>
             <button id="btnSettingsToObs" type="button" class="obs-btn">開く</button>
           </div>
-          <p class="text-[10px] text-slate-500 leading-relaxed">OBSとつなぐ設定は、右上の OBS ボタンからも開けます</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">OBSとつなぐ設定は、右上の OBS ボタンからも開けます</p>
         </div>
         </div>
 
@@ -2398,8 +2432,8 @@
         <div class="bg-[rgb(var(--n-10131b))] border border-[rgb(var(--n-262c3a))] rounded-xl p-3 space-y-2">
           <div class="text-xs font-bold text-accent-300">キーボード（SEパッド）</div>
           <div id="keyMapGroup" class="grid grid-cols-2 gap-2"></div>
-          <p class="text-[10px] text-slate-500 leading-relaxed">SEパッドを鳴らすキーの並び（端末ごと）。NUMPAD はテンキー用です</p>
-          <p class="text-[10px] text-slate-500 leading-relaxed"><b class="text-slate-300">Ctrl+Z</b>（Macは ⌘+Z）で、パッド・BGM・LAYOUT などの編集を元に戻せます。やり直しは Ctrl+Shift+Z か Ctrl+Y</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">SEパッドを鳴らすキーの並び（端末ごと）。NUMPAD はテンキー用です</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed"><b class="text-slate-300">Ctrl+Z</b>（Macは ⌘+Z）で、パッド・BGM・LAYOUT などの編集を元に戻せます。やり直しは Ctrl+Shift+Z か Ctrl+Y</p>
         </div>
 
         <!-- BGMの下げ方（DUCKボタン・AUTO DUCKING）とつなぎ方（X-FADE） -->
@@ -2451,7 +2485,7 @@
           <button id="btnReplayTour" type="button" class="soft-btn">はじめの案内をもう一度見る</button>
           <div class="flex items-center justify-between gap-2 pt-1">
             <a href="https://github.com/chiyabeniwakare/livepad-deck/issues" target="_blank" rel="noopener" class="text-accent-300 hover:text-accent-200 underline underline-offset-2">不具合の報告・要望（GitHub）</a>
-            <span id="appBuildLabel" class="text-[10px] font-mono-num text-slate-500"></span>
+            <span id="appBuildLabel" class="text-[11px] font-mono-num text-slate-500"></span>
           </div>
         </div>
 
@@ -2505,14 +2539,14 @@
               <button id="btnObsConnect" type="button" class="obs-btn">接続</button>
               <input id="obsPassword" type="password" class="obs-input col-span-2" placeholder="パスワード（OBSの「ツール」→「WebSocketサーバー設定」）" autocomplete="off" aria-label="OBSのパスワード">
             </div>
-            <p id="obsMessage" class="text-[10px] leading-relaxed text-slate-500"></p>
+            <p id="obsMessage" class="text-[11px] leading-relaxed text-slate-500"></p>
           </div>
 
           <div class="set-card obs-sub win-only">
             <div class="font-bold text-slate-200">LIVEPAD DECK の音</div>
             <div><button id="btnObsAudioSource" type="button" class="obs-btn" title="このブラウザの音（LIVEPAD DECKの音）だけを取り込む音声ソースを、OBSの全部のシーンに追加します">ブラウザの音をOBSに追加</button></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">このブラウザの音だけを、OBSの音声ソース「LIVEPAD DECK Audio」として全部のシーンに入れます。OBSの「デスクトップ音声」はミュートしてください（二重に入るため）</p>
-            <p id="obsAudioNote" class="text-[10px] leading-relaxed text-amber-200 hidden"></p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">このブラウザの音だけを、OBSの音声ソース「LIVEPAD DECK Audio」として全部のシーンに入れます。OBSの「デスクトップ音声」はミュートしてください（二重に入るため）</p>
+            <p id="obsAudioNote" class="text-[11px] leading-relaxed text-amber-200 hidden"></p>
           </div>
 
           <div class="set-card obs-sub">
@@ -2542,8 +2576,8 @@
               <button id="btnObsNpCreate" type="button" class="obs-btn" title="今映しているシーンに、この名前のテキストソースを追加します">OBSにソースを追加</button>
               <input id="obsNpFormat" type="text" class="obs-input col-span-2" placeholder="♪ {title}" autocomplete="off" aria-label="表示の形">
             </div>
-            <p class="text-[10px] text-slate-500 leading-relaxed"><b>{title}</b>＝曲名、<b>{folder}</b>＝フォルダ名。BGMを止めると消えます</p>
-            <p id="obsNpMessage" class="text-[10px] leading-relaxed text-red-300 hidden"></p>
+            <p class="text-[11px] text-slate-500 leading-relaxed"><b>{title}</b>＝曲名、<b>{folder}</b>＝フォルダ名。BGMを止めると消えます</p>
+            <p id="obsNpMessage" class="text-[11px] leading-relaxed text-red-300 hidden"></p>
           </div>
 
           <div class="set-card obs-sub">
@@ -2553,7 +2587,7 @@
             </label>
             <select id="obsVdInput" class="obs-input w-full" aria-label="マイク（OBSの音声ソース）"></select>
             <div>
-              <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-1">
                 <span>反応する声の大きさ</span>
                 <span id="obsVdThresholdVal" class="font-mono-num text-accent-300">-35 dB</span>
               </div>
@@ -2561,13 +2595,13 @@
               <input id="obsVdThreshold" type="range" min="-60" max="-5" step="1" value="-35" class="pro-fader accent-cyan w-full mt-1.5">
             </div>
             <div>
-              <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-1">
                 <span>しゃべっている間のBGM</span>
                 <span id="obsVdAmountVal" class="font-mono-num text-accent-300">35%</span>
               </div>
               <input id="obsVdAmount" type="range" min="5" max="95" step="5" value="35" class="pro-fader accent-cyan w-full">
             </div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">マイクの音量のバーが線を超えている間、BGMを下げます。しゃべり終わって少しすると戻ります</p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">マイクの音量のバーが線を超えている間、BGMを下げます。しゃべり終わって少しすると戻ります</p>
           </div>
         </div>
       </div>
@@ -2603,7 +2637,7 @@
             <input id="ytApiKey" class="obs-input flex-1 min-w-0" type="password" placeholder="Google Cloud で作ったキーを貼り付け" autocomplete="off" spellcheck="false">
             <button id="btnYtKeyShow" type="button" class="obs-btn">表示</button>
           </div>
-          <p class="text-[10px] text-slate-500 leading-relaxed">この端末だけに保存します（Googleドライブには送りません）。作り方は「?」の使い方にあります</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">この端末だけに保存します（Googleドライブには送りません）。作り方は「?」の使い方にあります</p>
         </div>
 
         <div class="set-card space-y-2">
@@ -2612,7 +2646,7 @@
             <span>読みに行く間隔</span>
             <select id="ytInterval" class="obs-input w-auto"></select>
           </label>
-          <p id="ytQuotaNote" class="text-[10px] text-slate-500 leading-relaxed"></p>
+          <p id="ytQuotaNote" class="text-[11px] text-slate-500 leading-relaxed"></p>
           <label class="obs-row justify-between">
             <span>同じパッドは、鳴ったあと</span>
             <select id="ytPadCooldown" class="obs-input w-auto"></select>
@@ -2621,7 +2655,7 @@
             <span>同じ人のコメントは、鳴ったあと</span>
             <select id="ytUserCooldown" class="obs-input w-auto"></select>
           </label>
-          <p id="ytPadsNote" class="text-[10px] text-slate-500 leading-relaxed"></p>
+          <p id="ytPadsNote" class="text-[11px] text-slate-500 leading-relaxed"></p>
         </div>
 
         <div class="set-card space-y-1.5">
@@ -2807,13 +2841,13 @@
   <!-- BGMリストの長押しメニュー -->
   <div id="bgmMenuShield" class="fixed inset-0 z-40 hidden"></div>
   <div id="bgmMenu" class="fixed z-50 hidden w-[210px] bg-[rgb(var(--n-1b202b))] border border-[rgb(var(--n-30384b))] rounded-xl shadow-2xl shadow-black/60 p-1" role="menu">
-    <div id="bgmMenuTitle" class="px-2.5 pt-1.5 pb-1.5 text-[10px] font-bold text-slate-500 truncate border-b border-[rgb(var(--n-262c3a))] mb-1"></div>
+    <div id="bgmMenuTitle" class="px-2.5 pt-1.5 pb-1.5 text-[11px] font-bold text-slate-500 truncate border-b border-[rgb(var(--n-262c3a))] mb-1"></div>
     <button id="bgmMenuPlay" type="button" class="ctx-item" role="menuitem">
       <svg class="w-3.5 h-3.5 text-accent-300" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
       <span id="bgmMenuPlayLabel">PLAY</span>
     </button>
     <div id="bgmMenuMoveWrap" class="border-t border-[rgb(var(--n-262c3a))] mt-1 pt-1">
-      <div class="px-2.5 pt-0.5 pb-1 text-[9px] font-bold tracking-wider text-slate-500">MOVE TO</div>
+      <div class="px-2.5 pt-0.5 pb-1 text-[11px] font-bold tracking-wider text-slate-500">MOVE TO</div>
       <div id="bgmMenuMove" class="max-h-[150px] overflow-y-auto"></div>
     </div>
     <button id="bgmMenuDelete" type="button" class="ctx-item is-danger mt-1" role="menuitem">
@@ -2826,7 +2860,7 @@
   </div>
   <!-- BGMフォルダの長押しメニュー -->
   <div id="bgmFolderMenu" class="fixed z-50 hidden w-[210px] bg-[rgb(var(--n-1b202b))] border border-[rgb(var(--n-30384b))] rounded-xl shadow-2xl shadow-black/60 p-1" role="menu">
-    <div id="bgmFolderMenuTitle" class="px-2.5 pt-1.5 pb-1.5 text-[10px] font-bold text-slate-500 truncate border-b border-[rgb(var(--n-262c3a))] mb-1"></div>
+    <div id="bgmFolderMenuTitle" class="px-2.5 pt-1.5 pb-1.5 text-[11px] font-bold text-slate-500 truncate border-b border-[rgb(var(--n-262c3a))] mb-1"></div>
     <button id="bgmFolderMenuPlay" type="button" class="ctx-item" role="menuitem">
       <svg class="w-3.5 h-3.5 text-accent-300" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
       PLAY FOLDER
@@ -2839,15 +2873,15 @@
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
       <span id="bgmFolderMenuDeleteLabel">DELETE FOLDER</span>
     </button>
-    <p id="bgmFolderMenuNote" class="px-2.5 pt-1 pb-1.5 text-[9.5px] leading-snug text-slate-500">フォルダを消しても曲は消えず、UNSORTED に戻ります</p>
+    <p id="bgmFolderMenuNote" class="px-2.5 pt-1 pb-1.5 text-[11px] leading-snug text-slate-500">フォルダを消しても曲は消えず、UNSORTED に戻ります</p>
   </div>
   <!-- Googleドライブ同期：アカウントメニュー -->
   <div id="accountMenuShield" class="fixed inset-0 z-40 hidden"></div>
   <div id="accountMenu" class="fixed z-50 hidden w-[270px] bg-[rgb(var(--n-1b202b))] border border-[rgb(var(--n-30384b))] rounded-xl shadow-2xl shadow-black/60 p-1" role="menu">
     <div class="px-2.5 pt-2 pb-2 border-b border-[rgb(var(--n-262c3a))] mb-1">
       <div id="accountName" class="text-[12px] font-bold text-slate-100 truncate">Googleアカウント</div>
-      <div id="accountEmail" class="text-[10px] font-mono-num text-slate-400 truncate"></div>
-      <div id="accountStatusText" class="text-[10px] text-slate-400 mt-1.5 leading-relaxed"></div>
+      <div id="accountEmail" class="text-[11px] font-mono-num text-slate-400 truncate"></div>
+      <div id="accountStatusText" class="text-[11px] text-slate-400 mt-1.5 leading-relaxed"></div>
     </div>
     <button id="btnSyncNow" type="button" class="ctx-item" role="menuitem">
       <svg class="w-3.5 h-3.5 text-accent-300" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -2877,11 +2911,11 @@
         </p>
         <button id="btnConflictDrive" type="button" class="w-full text-left px-3.5 py-3 rounded-xl bg-accent-500/15 hover:bg-accent-500/25 border border-accent-500/50 transition-colors">
           <div class="text-[13px] font-bold text-accent-200">ドライブの内容を使う</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">この端末のパッドの割り当て・BGMリストは、ドライブの内容に置き換わります</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">この端末のパッドの割り当て・BGMリストは、ドライブの内容に置き換わります</div>
         </button>
         <button id="btnConflictLocal" type="button" class="w-full text-left px-3.5 py-3 rounded-xl bg-[rgb(var(--n-10131b))] hover:bg-[rgb(var(--n-1a1f2b))] border border-[rgb(var(--n-2a3242))] transition-colors">
           <div class="text-[13px] font-bold text-slate-100">この端末の内容でドライブを上書きする</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">ドライブの設定は、この端末の内容に置き換わります（ドライブにある音声ファイル自体は消えません）</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">ドライブの設定は、この端末の内容に置き換わります（ドライブにある音声ファイル自体は消えません）</div>
         </button>
       </div>
     </div>
@@ -3575,7 +3609,7 @@
       });
       g.beginPath(); g.moveTo(0, Math.round(h / 2) + 0.5); g.lineTo(w, Math.round(h / 2) + 0.5); g.stroke();
       g.fillStyle = '#3b4559';
-      g.font = "8px 'JetBrains Mono', monospace";
+      g.font = "10px 'JetBrains Mono', monospace";
       g.fillText('100', xOf(100) + 2, h - 3);
       g.fillText('1k', xOf(1000) + 2, h - 3);
       g.fillText('10k', xOf(10000) + 2, h - 3);
@@ -4377,7 +4411,7 @@ registerProcessor('livepad-rec', LivepadRec);
       for (let j = 1; j < 4; j++) { const y = Math.round((h * j) / 4) + 0.5; line(0, y, w, y); }
 
       // 選んでいるFXの目印（エコー・ゲートは段階の区切り、フィルターは真ん中の「元の音」）
-      g.font = "700 9px 'JetBrains Mono', monospace";
+      g.font = "700 11px 'JetBrains Mono', monospace";
       g.textAlign = 'center';
       g.textBaseline = 'top';
       if (sel === 'echo' || sel === 'gate' || sel === 'roll') {
@@ -4461,7 +4495,7 @@ registerProcessor('livepad-rec', LivepadRec);
       const list = fxActiveList();
       // 指で動かしているものを最後（一番上）に描く
       list.sort((p, q) => (p === fxUi.touchEffect) - (q === fxUi.touchEffect));
-      g.font = "700 9px 'JetBrains Mono', monospace";
+      g.font = "700 11px 'JetBrains Mono', monospace";
       g.textBaseline = 'middle';
       g.textAlign = 'left';
       list.forEach(k => {
@@ -8038,9 +8072,9 @@ registerProcessor('livepad-rec', LivepadRec);
       line2: ['2a3242', '2b3344', '2b3447', '2c3445', '2f3848', '2f3849', '30384b', '333c4f', '334155', '3a4458', '3b4559', '4b5568', '475569'],
       text: ['64748b', '94a3b8', 'cbd5e1', 'e2e8f0', 'f1f5f9']
     };
-    const SLATE_DARK = { 50: 'f8fafc', 100: 'f1f5f9', 200: 'e2e8f0', 300: 'cbd5e1', 400: '94a3b8', 500: '64748b', 600: '475569', 700: '334155', 800: '1e293b', 900: '0f172a', 950: '020617' };
+    const SLATE_DARK = { 50: 'f8fafc', 100: 'f1f5f9', 200: 'e2e8f0', 300: 'cbd5e1', 400: '94a3b8', 500: '8a96a8', 600: '475569', 700: '334155', 800: '1e293b', 900: '0f172a', 950: '020617' };
     // ライトでは濃淡を反対に（950 はアクセントのボタンの上の濃い文字なので、そのまま）
-    const SLATE_LIGHT = { 50: '0f172a', 100: '1e293b', 200: '273244', 300: '3b4657', 400: '5b6678', 500: '7d8796', 600: '9aa3b0', 700: 'c5ccd6', 800: 'e3e7ee', 900: 'f1f4f8', 950: '020617' };
+    const SLATE_LIGHT = { 50: '0f172a', 100: '1e293b', 200: '273244', 300: '3b4657', 400: '5b6678', 500: '5d6879', 600: '9aa3b0', 700: 'c5ccd6', 800: 'e3e7ee', 900: 'f1f4f8', 950: '020617' };
     // ライトの中間色：浮いているもの（パネル）ほど白く、くぼんだもの（入力欄）は少しグレー
     const LIGHT_BASE = { well: 'e9edf2', page: 'e4e8ee', head: 'f4f6f9', panel: 'ffffff', line: 'd9dee7' };
     const LIGHT_EACH = {
@@ -8048,7 +8082,7 @@ registerProcessor('livepad-rec', LivepadRec);
       '1e2433': 'edf0f5', '1f2636': 'edf0f5',
       '222838': 'e4e8ef', '242b38': 'e4e8ef', '262d3d': 'e4e8ef', '283041': 'e4e8ef', '2a3347': 'e4e8ef',
       '3a4458': 'aab4c3', '3b4559': 'aab4c3', '4b5568': 'aab4c3', '475569': 'aab4c3',
-      '64748b': '7d8796', '94a3b8': '5b6678', 'cbd5e1': '3b4657', 'e2e8f0': '1f2937', 'f1f5f9': '0f172a'
+      '64748b': '5d6879', '94a3b8': '5b6678', 'cbd5e1': '3b4657', 'e2e8f0': '1f2937', 'f1f5f9': '0f172a'
     };
 
     const hexToRgb = (h) => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -8083,7 +8117,9 @@ registerProcessor('livepad-rec', LivepadRec);
     function toneColor(hex, group, tone) {
       if (tone === 'light') return hexToRgb(LIGHT_EACH[hex] || LIGHT_BASE[group] || (group === 'line2' ? 'c8cfda' : 'f3f5f9'));
       const rgb = hexToRgb(hex);
-      if (tone === 'dark' || group === 'text') return rgb;
+      // 一番薄い文字色は、どの背景の上でも読める明るさに（背景との差 4.5 以上）
+      if (group === 'text') return hex === '64748b' ? hexToRgb('8a96a8') : rgb;
+      if (tone === 'dark') return rgb;
       let [h, s, l] = rgbToHsl(rgb);
       if (tone === 'dim') l = Math.min(0.5, l + (group === 'line' || group === 'line2' ? 0.06 : 0.05));
       else if (tone === 'navy') { h = 224; s = Math.min(0.55, s + 0.22); l += 0.012; }
@@ -8138,7 +8174,7 @@ registerProcessor('livepad-rec', LivepadRec);
           : 'linear-gradient(135deg, #0f1115 0 50%, #ffffff 50% 100%)';
         btn.innerHTML = `
           <span class="w-7 h-7 rounded-lg border border-[rgb(var(--n-3a4458))] transition-transform ${sel ? 'scale-110 ring-2 ring-accent-400 ring-offset-2 ring-offset-[rgb(var(--n-10131b))]' : ''}" style="background:${bg}"></span>
-          <span class="text-[9px] font-bold ${sel ? 'text-slate-100' : 'text-slate-500'}">${t.label}</span>`;
+          <span class="text-[11px] font-bold ${sel ? 'text-slate-100' : 'text-slate-500'}">${t.label}</span>`;
         btn.addEventListener('click', () => {
           state.tone = t.id;
           applyTheme();
@@ -8178,7 +8214,7 @@ registerProcessor('livepad-rec', LivepadRec);
         btn.innerHTML = `
           <span class="w-7 h-7 rounded-full transition-transform ${sel ? 'scale-110 ring-2 ring-slate-50 ring-offset-2 ring-offset-[rgb(var(--n-10131b))]' : 'opacity-80'}"
                 style="background: linear-gradient(135deg, rgb(${th.ac['400']}) 0%, rgb(${th.ac2['500']}) 100%);"></span>
-          <span class="text-[10px] font-bold ${sel ? 'text-slate-100' : 'text-slate-500'}">${th.name}</span>`;
+          <span class="text-[11px] font-bold ${sel ? 'text-slate-100' : 'text-slate-500'}">${th.name}</span>`;
         btn.addEventListener('click', () => {
           state.themeColor = key;
           applyTheme();
@@ -9075,8 +9111,8 @@ registerProcessor('livepad-rec', LivepadRec);
 
     function updateXfadeUI() {
       $('btnBgmXfade').className = state.bgm.crossfade
-        ? 'px-2 py-1 rounded text-[10px] font-bold border transition-all bg-violet-500/20 text-violet-300 border-violet-500/40'
-        : 'px-2 py-1 rounded text-[10px] font-bold border transition-all bg-[rgb(var(--n-0e1118))] text-slate-500 border-[rgb(var(--n-242b38))]';
+        ? 'px-2 py-1 rounded text-[11px] font-bold border transition-all bg-violet-500/20 text-violet-300 border-violet-500/40'
+        : 'px-2 py-1 rounded text-[11px] font-bold border transition-all bg-[rgb(var(--n-0e1118))] text-slate-500 border-[rgb(var(--n-242b38))]';
     }
 
     /** DUCKボタン：OFF＝灰 / ON＝黄色枠 / 作動中（BGMを下げている間）＝黄色く点灯 */
@@ -9212,10 +9248,10 @@ registerProcessor('livepad-rec', LivepadRec);
 
         const sourceBadgeHtml =
           pad.sourceType === 'file'
-            ? `<span class="pad-src-badge px-1 py-0.5 rounded text-[8px] font-mono-num font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">FILE</span>`
+            ? `<span class="pad-src-badge px-1 py-0.5 rounded text-[11px] font-mono-num font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">FILE</span>`
             : pad.sourceType === 'synth'
-            ? `<span class="pad-src-badge px-1 py-0.5 rounded text-[8px] font-mono-num font-bold bg-slate-800 text-slate-400 border border-slate-700">SYNTH</span>`
-            : `<span class="pad-src-badge px-1 py-0.5 rounded text-[8px] font-mono-num font-bold text-slate-600">EMPTY</span>`;
+            ? ''
+            : `<span class="pad-src-badge px-1 py-0.5 rounded text-[11px] font-mono-num font-bold text-slate-600">EMPTY</span>`;
 
         // 上の色の帯：音の入ったパッドは、つかんで並べ替える場所（押しても鳴らない）。LOCK中とREC待機中は今までどおり
         const grip = !isEmpty && !state.perfLock && !recUi.armed;
@@ -9226,7 +9262,7 @@ registerProcessor('livepad-rec', LivepadRec);
 
           <div class="pad-top relative z-10 flex items-center justify-between gap-1 pt-0.5">
             <div class="pad-badges flex items-center gap-1">
-              ${!isEmpty ? `<span class="whitespace-nowrap px-1.5 py-0.5 rounded text-[9px] font-mono-num font-bold border ${modeBadgeColor}">${pad.mode}</span>` : ''}
+              ${!isEmpty ? `<span class="pad-mode-badge${pad.mode === '1-SHOT' ? ' is-default' : ''} whitespace-nowrap px-1.5 py-0.5 rounded text-[11px] font-mono-num font-bold border ${modeBadgeColor}">${pad.mode}</span>` : ''}
               ${sourceBadgeHtml}
               ${pad.commentTrigger && !isEmpty ? '<span class="pad-yt-tag" title="YouTubeのコメントで鳴る">CHAT</span>' : ''}
               ${padHasObs(pad) ? `<span class="pad-obs-tag" title="OBS ACTION：${escapeHtml(pad.obs.type === 'scene' ? `シーン「${pad.obs.scene}」へ` : `ソース「${pad.obs.source}」`)}">OBS</span>` : ''}
@@ -9249,9 +9285,9 @@ registerProcessor('livepad-rec', LivepadRec);
             </span>
           </div>
 
-          <div class="pad-bottom relative z-10 flex items-center justify-between text-[9px] font-mono-num text-slate-400">
+          <div class="pad-bottom relative z-10 flex items-center justify-between text-[11px] font-mono-num text-slate-400">
             <span class="flex items-center"><span class="kbd" title="キーボードの ${keyMap().labels[padIndex]} キーで鳴らせます">${keyMap().labels[padIndex]}</span><span class="pad-vol whitespace-nowrap">${isEmpty ? '' : `VOL ${pad.volume}%${pad.pitch ? ` P${fmtSemitone(pad.pitch)}` : ''}`}</span></span>
-            <span class="pad-status-dot flex items-center gap-1 ${isPlaying ? 'text-slate-50 font-bold' : 'opacity-40'}">
+            <span class="pad-status-dot flex items-center gap-1 ${isPlaying ? 'text-slate-50 font-bold' : 'opacity-90'}">
               ${!isEmpty ? `<span class="w-1.5 h-1.5 rounded-full" style="background-color: ${isPlaying ? palette.hex : '#64748b'};"></span>${isPlaying ? 'PLAY' : 'IDLE'}` : ''}
             </span>
           </div>
@@ -10859,7 +10895,7 @@ registerProcessor('livepad-rec', LivepadRec);
       const status = el.querySelector('.pad-status-dot');
       if (status) {
         const color = el.style.getPropertyValue('--pad-color');
-        status.className = `pad-status-dot flex items-center gap-1 ${isPlaying ? 'text-slate-50 font-bold' : 'opacity-40'}`;
+        status.className = `pad-status-dot flex items-center gap-1 ${isPlaying ? 'text-slate-50 font-bold' : 'opacity-90'}`;
         status.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background-color: ${isPlaying ? color : '#64748b'};"></span>${isPlaying ? 'PLAY' : 'IDLE'}`;
       }
     }
@@ -11176,19 +11212,19 @@ registerProcessor('livepad-rec', LivepadRec);
       loadTrimSource();
       if (d.pendingFile) {
         badge.textContent = d.pendingFile.recorded ? 'NEW REC' : 'NEW FILE';
-        badge.className = 'text-[10px] font-mono-num px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        badge.className = 'text-[11px] font-mono-num px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
         srcName.textContent = `選択中: ${d.pendingFile.name}`;
       } else if (d.sourceType === 'file') {
         badge.textContent = 'FILE';
-        badge.className = 'text-[10px] font-mono-num px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        badge.className = 'text-[11px] font-mono-num px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
         srcName.textContent = `保存済みファイル: ${d.fileName || 'audio'}`;
       } else if (d.sourceType === 'synth') {
         badge.textContent = 'SYNTH';
-        badge.className = 'text-[10px] font-mono-num px-2 py-0.5 rounded bg-accent-500/20 text-accent-300 border border-accent-500/40';
+        badge.className = 'text-[11px] font-mono-num px-2 py-0.5 rounded bg-accent-500/20 text-accent-300 border border-accent-500/40';
         srcName.textContent = `内蔵シンセ音 (${d.synthType})`;
       } else {
         badge.textContent = 'EMPTY';
-        badge.className = 'text-[10px] font-mono-num px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+        badge.className = 'text-[11px] font-mono-num px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
         srcName.textContent = '未設定（ファイルを選択してください）';
       }
 
@@ -12314,9 +12350,9 @@ registerProcessor('livepad-rec', LivepadRec);
       if (levels.peakL >= 0.95 || levels.peakR >= 0.95) peakHoldTimer = 0.45;
       if (peakHoldTimer > 0) {
         peakHoldTimer -= dt;
-        peakBadge.className = 'text-[9px] font-mono-num font-bold px-1.5 py-0.5 rounded bg-red-500/25 text-red-400 border border-red-500/60';
+        peakBadge.className = 'text-[11px] font-mono-num font-bold px-1.5 py-0.5 rounded bg-red-500/25 text-red-400 border border-red-500/60';
       } else {
-        peakBadge.className = 'text-[9px] font-mono-num font-bold px-1.5 py-0.5 rounded bg-[rgb(var(--n-0d1016))] text-slate-500 border border-[rgb(var(--n-262c3a))]';
+        peakBadge.className = 'text-[11px] font-mono-num font-bold px-1.5 py-0.5 rounded bg-[rgb(var(--n-0d1016))] text-slate-500 border border-[rgb(var(--n-262c3a))]';
       }
 
       requestAnimationFrame(animateLoop);
@@ -12619,7 +12655,7 @@ registerProcessor('livepad-rec', LivepadRec);
           iconClosed.classList.remove('hidden');
           btnAddBgm.classList.add('hidden');
           btnLock.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-amber-400/60 bg-amber-500/15 transition-all text-[11px] font-bold text-amber-200';
-          pill.className = 'px-1.5 py-0.5 rounded text-[9px] font-mono-num bg-amber-500 text-slate-950 font-black';
+          pill.className = 'px-1.5 py-0.5 rounded text-[11px] font-mono-num bg-amber-500 text-slate-950 font-black';
           pill.textContent = 'ON';
           showToast('PERFORMANCE LOCK ON：編集機能をロックしました');
         } else {
@@ -12627,7 +12663,7 @@ registerProcessor('livepad-rec', LivepadRec);
           iconClosed.classList.add('hidden');
           btnAddBgm.classList.remove('hidden');
           btnLock.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[rgb(var(--n-2c3445))] bg-[rgb(var(--n-1a1f2b))] hover:bg-[rgb(var(--n-222838))] transition-all text-[11px] font-bold text-slate-300';
-          pill.className = 'px-1.5 py-0.5 rounded text-[9px] font-mono-num bg-slate-800 text-slate-400';
+          pill.className = 'px-1.5 py-0.5 rounded text-[11px] font-mono-num bg-slate-800 text-slate-400';
           pill.textContent = 'OFF';
           showToast('PERFORMANCE LOCK OFF：編集が可能です');
         }
