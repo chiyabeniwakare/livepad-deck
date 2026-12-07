@@ -1323,6 +1323,21 @@
       transition: color .12s ease, border-color .12s ease, background-color .12s ease;
     }
     .help-btn::before { content: ''; position: absolute; inset: -7px; }   /* 指で押しやすいよう、反応する範囲を広げる */
+    /* 横向きのすすめ：指で操作する端末を縦にしたときだけ（起動画面・ホーム画面に追加のすすめを閉じたあと） */
+    .rotate-hint { display: none; }
+    @media (pointer: coarse) and (orientation: portrait) {
+      body:has(#startupOverlay.hidden):not(:has(#a2hsRoot:not(.hidden))) .rotate-hint {
+        display: flex; position: fixed; inset: 0; z-index: 70; flex-direction: column; align-items: center; justify-content: center;
+        gap: 12px; padding: 32px 28px; text-align: center; background: rgb(var(--n-07090d) / .97); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      }
+    }
+    .rotate-hint-icon { width: 76px; height: 76px; color: rgb(var(--ac-400)); margin-bottom: 6px; }
+    .rotate-hint-phone { transform-box: view-box; transform-origin: 32px 32px; animation: rotate-hint-tilt 2.4s ease-in-out infinite; }
+    @keyframes rotate-hint-tilt { 0%, 30% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+    @media (prefers-reduced-motion: reduce) { .rotate-hint-phone { animation: none; } }
+    .rotate-hint-title { font-size: 20px; font-weight: 900; letter-spacing: .04em; color: rgb(var(--n-f1f5f9)); }
+    .rotate-hint-text { font-size: 14px; line-height: 1.7; color: rgb(var(--n-cbd5e1)); }
+    .rotate-hint-note { max-width: 300px; font-size: 12px; line-height: 1.6; color: rgb(var(--n-94a3b8)); }
     /* 指で操作する端末（iPad・iPhone など）：小さいボタンの周りに透明な押せる範囲を付ける（見た目は変えない）
        --hit-y／--hit-x は上下／左右にどれだけ広げるか。隣のボタンと重ならない量にしている */
     @media (pointer: coarse) {
@@ -2664,6 +2679,21 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- 横向きのすすめ：iPhone・iPad を縦にしたとき、アプリの上に重ねて出す（起動画面・ホーム画面に追加のすすめの間は出さない。音は止めない） -->
+  <div id="rotateHint" class="rotate-hint" role="status" aria-live="polite">
+    <svg class="rotate-hint-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="rotate-hint-phone">
+        <rect x="21" y="13" width="22" height="38" rx="4.5"></rect>
+        <line x1="29.5" y1="45.5" x2="34.5" y2="45.5"></line>
+      </g>
+      <path d="M48 10a22 22 0 0 1 8 14" opacity=".7"></path>
+      <path d="M57.5 19.5 56 24.5l-5-1.8" opacity=".7"></path>
+    </svg>
+    <p class="rotate-hint-title">横向きにしてください</p>
+    <p class="rotate-hint-text">LIVEPAD DECK は横向きで使う画面です。<br>音は止まりません。<br>横にすると、そのまま続けられます。</p>
+    <p class="rotate-hint-note">回らないときは、コントロールセンターで画面の向きのロックをオフにしてください</p>
   </div>
 
   <!-- ホーム画面に追加のすすめ（iPhone・iPad のブラウザで開いたとき、案内の前に1回だけ。設定の「保存と同期」からも見られる） -->
