@@ -804,7 +804,19 @@
     .obs-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: rgb(var(--n-94a3b8)); }
     .obs-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--n-64748b)); }
     .obs-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-    .obs-check { width: 15px; height: 15px; accent-color: rgb(var(--ac-400)); flex: none; }
+    .obs-check {
+      -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 34px; height: 20px; margin: 0;
+      border-radius: 999px; background: rgb(var(--n-262d3d)); border: 1px solid rgb(var(--n-3a4458)); cursor: pointer;
+      transition: background-color .15s ease, border-color .15s ease;
+    }
+    .obs-check::before {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+      background: rgb(var(--n-94a3b8)); transition: transform .15s ease, background-color .15s ease;
+    }
+    .obs-check:checked { background: rgb(var(--ac-500)); border-color: rgb(var(--ac-400)); }
+    .obs-check:checked::before { transform: translateX(14px); background: #fff; }
+    .obs-check:focus-visible { outline: 2px solid rgb(var(--ac-300)); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .obs-check, .obs-check::before { transition: none; } }
     .obs-input, .edit-obs-input {
       min-width: 0; padding: 6px 9px; border-radius: 8px; font-size: 12px; color: rgb(var(--n-e2e8f0));
       background: rgb(var(--n-0d1016)); border: 1px solid rgb(var(--n-2a3242));
@@ -1432,7 +1444,7 @@
 
     .fx-target { display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: rgb(var(--n-0b0d11)); border: 1px solid rgb(var(--n-262c3a)); }
     /* FX PADの右の列：上に BGM／ALL／SE、下に HOLD・TEMPO（間は空ける） */
-    .fx-side { width: 58px; flex: none; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+    .fx-side { width: 58px; flex: none; display: flex; flex-direction: column; gap: 8px; min-height: 0; container-type: size; }
     .fx-side-gap { flex: 1 1 0; min-height: 0; }
     .fx-target.fx-target-col { flex-direction: column; flex: none; border-radius: 10px; padding: 3px; gap: 3px; }
     .fx-target.fx-target-col button { width: 100%; height: 22px; padding: 0; border-radius: 7px; font-size: 11px; }
@@ -1447,6 +1459,13 @@
     .fx-target.fx-target-col.is-linked { border-color: rgb(var(--ac-500) / .6); box-shadow: 0 0 0 1px rgb(var(--ac-500) / .2); }
     html.tone-light .fx-target.fx-target-col .fx-link-btn.is-on { color: #fff; }
     .fx-side .fx-side-btn { width: 100%; flex: 0 1 58px; min-height: 28px; max-height: 58px; }
+    /* 列が低いとき（PC 1280×720 など）：BGM／ALL／SE と HOLD・TEMPO を詰めて、TEMPO まで全部見えるように */
+    @container (max-height: 190px) {
+      .fx-side .fx-target.fx-target-col { padding: 2px; gap: 2px; }
+      .fx-side .fx-target.fx-target-col button { height: 17px; }
+      .fx-side .fx-side-btn { min-height: 26px; line-height: 1.15; }
+      .fx-side .fx-side-gap { margin: -4px 0; }   /* 列のすき間（8px×2）を半分に */
+    }
     .fx-target button {
       font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 3px 8px; border-radius: 5px;
       color: rgb(var(--n-64748b)); transition: color .12s ease, background-color .12s ease, box-shadow .12s ease;
@@ -1706,11 +1725,16 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     /* ===== ライトモードだけの調整 ===== */
-    html.tone-light .text-emerald-300 { color: #059669; }
-    html.tone-light .text-violet-300, html.tone-light .text-violet-200 { color: #7c3aed; }
-    html.tone-light .text-red-300, html.tone-light .text-red-400, html.tone-light .text-red-200 { color: #dc2626; }
-    html.tone-light .text-amber-300, html.tone-light .text-amber-200 { color: #b45309; }
-    html.tone-light .text-amber-400 { color: #d97706; }
+    html.tone-light .text-violet-300, html.tone-light .text-violet-200 { color: #6d28d9; }
+    html.tone-light .text-amber-300, html.tone-light .text-amber-200 { color: #92400e; }
+    html.tone-light .bgm-set-row > b { color: #92400e; }
+    html.tone-light .text-amber-400 { color: #b45309; }
+    /* ライト：テーマ色の文字は濃い色に（400 は下地用に明るいまま残すので、文字だけ差し替える） */
+    html.tone-light .text-accent-400, html.tone-light .bgm-folder.is-current .bgm-folder-caret { color: rgb(var(--ac-text)); }
+    html.tone-light .tour-btn.is-next:hover, html.tone-light .tile-ghost { background: rgb(var(--ac-400)); }
+    html.tone-light #repeatOneBadge { color: #fff; background: rgb(var(--ac-text)); }
+    html.tone-light .text-emerald-300 { color: #047857; }
+    html.tone-light .text-red-300, html.tone-light .text-red-400, html.tone-light .text-red-200 { color: #b91c1c; }
     html.tone-light .duck-pad:not(.is-active) {
       background: linear-gradient(180deg, #fff8e6 0%, #fdeec7 100%);
       color: #92400e;
@@ -2192,7 +2216,7 @@
                 <span class="strip-label">SE</span>
                 <span class="strip-label text-accent-300">BGM</span>
                 <span class="strip-label text-emerald-300">MASTER</span>
-                <span class="strip-label obs-only text-violet-300">返し</span>
+                <span class="strip-label obs-only text-violet-300" title="返し（MONITOR）：自分に聞こえる音量">MON</span>
                 <span class="strip-label">L&nbsp;R</span>
 
                 <div id="faderSe" class="vfader" aria-label="SE全体の音量"></div>
@@ -2264,7 +2288,7 @@
           </svg>
           パッド設定を編集
         </h3>
-        <button id="btnEditModalClose" type="button" class="text-slate-400 hover:text-slate-50 p-1 rounded-lg hover:bg-slate-800">
+        <button id="btnEditModalClose" type="button" aria-label="閉じる" class="text-slate-400 hover:text-slate-50 p-1 rounded-lg hover:bg-slate-800">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -2275,9 +2299,12 @@
       <div class="p-4 space-y-3.5 overflow-y-auto">
         <!-- 音源ソース（ファイル読み込み / 内蔵シンセ / クリア） -->
         <div class="bg-[rgb(var(--n-10131b))] border border-[rgb(var(--n-262c3a))] rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-300">音源ファイル</span>
-            <span id="editSourceBadge" class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-accent-500/20 text-accent-300 border border-accent-500/40">SYNTH</span>
+            <span class="flex items-center gap-2">
+              <button id="btnClearPad" type="button" class="px-2 py-0.5 rounded-md text-red-300 hover:bg-red-500/15 text-[12px] font-bold">クリア</button>
+              <span id="editSourceBadge" class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-accent-500/20 text-accent-300 border border-accent-500/40">SYNTH</span>
+            </span>
           </div>
           <div id="editSourceName" class="text-xs text-slate-400 truncate">内蔵シンセ: applause</div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -2287,7 +2314,6 @@
             </label>
             <button id="btnEditRecOpen" type="button" class="edit-rec-open" title="その場で録音してこのパッドに入れる"><span class="rec-arm-dot"></span>REC</button>
             <button id="btnRevertSynth" type="button" class="px-2.5 py-1.5 rounded-lg bg-[rgb(var(--n-1c2230))] hover:bg-[rgb(var(--n-262e40))] text-slate-300 text-xs font-bold border border-[rgb(var(--n-30384b))]">内蔵音に戻す</button>
-            <button id="btnClearPad" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 text-xs font-bold border border-red-500/30">クリア</button>
           </div>
           <!-- 録音（REC を押すと開く） -->
           <div id="editRecPanel" class="edit-rec hidden">
@@ -2417,7 +2443,7 @@
     <div class="settings-sheet bg-[rgb(var(--n-181c26))] border border-[rgb(var(--n-30384b))] rounded-2xl w-full max-w-[720px] shadow-2xl overflow-hidden flex flex-col">
       <div class="px-4 py-3 bg-[rgb(var(--n-14171f))] border-b border-[rgb(var(--n-262c3a))] flex items-center justify-between shrink-0">
         <h3 class="text-sm font-bold text-slate-100">設定・データ管理</h3>
-        <button id="btnSettingsClose" type="button" class="text-slate-400 hover:text-slate-50 p-1 rounded-lg hover:bg-slate-800">
+        <button id="btnSettingsClose" type="button" aria-label="閉じる" class="text-slate-400 hover:text-slate-50 p-1 rounded-lg hover:bg-slate-800">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -2437,7 +2463,7 @@
           <div class="text-xs font-bold text-accent-300">背景の色調</div>
           <div id="toneGroup" class="grid grid-cols-6 gap-1"></div>
           <label class="flex items-center gap-2 text-[11px] font-bold text-slate-300 cursor-pointer select-none">
-            <input id="toneTint" type="checkbox" class="w-4 h-4 accent-cyan-500">
+            <input id="toneTint" type="checkbox" class="obs-check">
             テーマカラーの色味を背景にも少し乗せる
           </label>
           <p class="text-[11px] text-slate-500 leading-relaxed">AUTO：iPhone・iPad・PCのダーク／ライトの設定に合わせて自動で切り替えます</p>
@@ -3071,6 +3097,7 @@
     const XFADE_DEFAULT = 0.8;
 
 
+    const COLOR_NAMES = { cyan: 'シアン', amber: 'アンバー', emerald: 'エメラルド', rose: 'ローズ', violet: 'バイオレット', blue: 'ブルー', orange: 'オレンジ' };
     const COLOR_PALETTE = {
       cyan:    { hex: '#22d3ee', soft: 'rgba(34, 211, 238, 0.14)', strong: 'rgba(34, 211, 238, 0.36)', glow: 'rgba(34, 211, 238, 0.45)' },
       amber:   { hex: '#fbbf24', soft: 'rgba(251, 191, 36, 0.14)', strong: 'rgba(251, 191, 36, 0.36)', glow: 'rgba(251, 191, 36, 0.45)' },
@@ -5699,7 +5726,7 @@ registerProcessor('livepad-rec', LivepadRec);
             '<b>L / R</b> は出ている音の大きさ。<b>PEAK</b> は音割れ寸前のときに赤く光ります'
           ] },
           { name: 'SIGNAL FLOW', fig: 'flow', text: '音はこの順に流れます。DUCK（AUTO DUCKINGとDUCKボタン）・EQ・PITCH DECK（TEMPO・KEY）はBGMだけにかかります。FX PADは、FXごとに BGM・ALL・SE のどれにかけるかを選べます。' },
-          { name: '返し（PC・OBS連携）', text: '自分のヘッドホンやスピーカーに聞こえる LIVEPAD の音だけを下げます。下げたぶん OBS の「LIVEPAD DECK Audio」を同じだけ上げるので、<b>配信の音量は変わりません</b>。OBSにつないで「LIVEPAD DECK Audio」があるときに使えます（−26dBまで）。ダブルクリックで 0dB に戻ります。' },
+          { name: 'MON：返し（PC・OBS連携）', text: '自分のヘッドホンやスピーカーに聞こえる LIVEPAD の音だけを下げます。下げたぶん OBS の「LIVEPAD DECK Audio」を同じだけ上げるので、<b>配信の音量は変わりません</b>。OBSにつないで「LIVEPAD DECK Audio」があるときに使えます（−26dBまで）。ダブルクリックで 0dB に戻ります。' },
           { name: 'DUCK', fig: 'duck', text: '押している間だけ、BGMを今の音量の80%に下げます（下げ幅は設定の「DUCKボタン」で変えられます）。離すと元に戻ります。' },
           { name: 'PANIC STOP', text: 'SE・BGM・FXの残響まで、全部の音をすぐに止めます。PCでは Esc キーでも押せます。' }
         ]
@@ -8114,7 +8141,7 @@ registerProcessor('livepad-rec', LivepadRec);
     };
     const SLATE_DARK = { 50: 'f8fafc', 100: 'f1f5f9', 200: 'e2e8f0', 300: 'cbd5e1', 400: '94a3b8', 500: '8a96a8', 600: '475569', 700: '334155', 800: '1e293b', 900: '0f172a', 950: '020617' };
     // ライトでは濃淡を反対に（950 はアクセントのボタンの上の濃い文字なので、そのまま）
-    const SLATE_LIGHT = { 50: '0f172a', 100: '1e293b', 200: '273244', 300: '3b4657', 400: '5b6678', 500: '5d6879', 600: '9aa3b0', 700: 'c5ccd6', 800: 'e3e7ee', 900: 'f1f4f8', 950: '020617' };
+    const SLATE_LIGHT = { 50: '0f172a', 100: '1e293b', 200: '273244', 300: '3b4657', 400: '5b6678', 500: '56616f', 600: '9aa3b0', 700: 'c5ccd6', 800: 'e3e7ee', 900: 'f1f4f8', 950: '020617' };
     // ライトの中間色：浮いているもの（パネル）ほど白く、くぼんだもの（入力欄）は少しグレー
     const LIGHT_BASE = { well: 'e9edf2', page: 'e4e8ee', head: 'f4f6f9', panel: 'ffffff', line: 'd9dee7' };
     const LIGHT_EACH = {
@@ -8122,7 +8149,7 @@ registerProcessor('livepad-rec', LivepadRec);
       '1e2433': 'edf0f5', '1f2636': 'edf0f5',
       '222838': 'e4e8ef', '242b38': 'e4e8ef', '262d3d': 'e4e8ef', '283041': 'e4e8ef', '2a3347': 'e4e8ef',
       '3a4458': 'aab4c3', '3b4559': 'aab4c3', '4b5568': 'aab4c3', '475569': 'aab4c3',
-      '64748b': '5d6879', '94a3b8': '5b6678', 'cbd5e1': '3b4657', 'e2e8f0': '1f2937', 'f1f5f9': '0f172a'
+      '64748b': '56616f', '94a3b8': '5b6678', 'cbd5e1': '3b4657', 'e2e8f0': '1f2937', 'f1f5f9': '0f172a'
     };
 
     const hexToRgb = (h) => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -8187,9 +8214,12 @@ registerProcessor('livepad-rec', LivepadRec);
       Object.entries(slate).forEach(([k, hex]) => root.style.setProperty(`--sl-${k}`, hexToRgb(hex).join(' ')));
       // テーマカラー：ライトでは文字に使う明るい色を濃い色に（暗い表示窓の中は --acb-* で元の明るさ）
       ['200', '300', '400'].forEach(k => root.style.setProperty(`--acb-${k}`, th.ac[k]));
-      root.style.setProperty('--ac-200', light ? th.ac['700'] : th.ac['200']);
-      root.style.setProperty('--ac-300', light ? th.ac['600'] : th.ac['300']);
-      root.style.setProperty('--ac-400', light ? th.ac['500'] : th.ac['400']);
+      // ライト：白地で読める濃さに（背景との差 4.5 以上）。ダークは今までどおり
+      const acText = mixRgb(th.ac['700'].split(' ').map(Number), [0, 0, 0], 0.2).join(' ');
+      root.style.setProperty('--ac-200', light ? acText : th.ac['200']);
+      root.style.setProperty('--ac-300', light ? acText : th.ac['300']);
+      root.style.setProperty('--ac-400', light ? th.ac['500'] : th.ac['400']);   // 400 は下地にも使うので、ライトでも明るいまま
+      root.style.setProperty('--ac-text', light ? acText : th.ac['400']);          // 400 を文字に使う所はこちら
       root.style.setProperty('--ac2-400', light ? th.ac2['600'] : th.ac2['400']);
       root.classList.toggle('tone-light', light);
       root.style.colorScheme = light ? 'light' : 'dark';
@@ -11296,6 +11326,8 @@ registerProcessor('livepad-rec', LivepadRec);
         const isSel = key === d.color;
         btn.className = `w-7 h-7 rounded-full transition-transform ${isSel ? 'scale-110 ring-2 ring-white ring-offset-2 ring-offset-[rgb(var(--n-181c26))]' : 'opacity-75 hover:opacity-100'}`;
         btn.style.backgroundColor = val.hex;
+        btn.setAttribute('aria-label', `色：${COLOR_NAMES[key] || key}`);
+        btn.setAttribute('aria-pressed', String(isSel));
         btn.addEventListener('click', () => {
           d.color = key;
           updateEditModalUI();
