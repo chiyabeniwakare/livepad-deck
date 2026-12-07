@@ -646,6 +646,13 @@
     .deck-panel.is-moving .panel-head { cursor: grabbing; }
     #panel-se:not(.is-floating) { width: 100%; max-width: 1240px; margin: 0 auto; }
     .sampler-pad { container-type: inline-size; }
+    /* パッド名：パッドの幅（cqi）と名前の長さで大きさを決める。最小 11px、最大は画面の大きさごと */
+    #padGrid .pad-name { --name-max: 12px; font-size: clamp(11px, calc(78cqi / var(--name-len, 4)), var(--name-max)); }
+    #padGrid .pad-name.is-iphone { --name-max: 16px; }
+    @media (min-width: 640px) { #padGrid .pad-name { --name-max: 14px; } #padGrid .pad-name.is-iphone { --name-max: 18px; } }
+    @media (min-width: 1024px) { #padGrid .pad-name { --name-max: 16px; } }
+    /* 幅が狭いとき：左上は「LIVEPAD DECK」の文字を消してアイコンだけ */
+    @media (max-width: 719.98px) { .brand-word { display: none; } }
     /* SE DECKを小さく・平たくしたとき：パッドの高さに合わせて表示を省く（fitPadGrid が決める） */
     #padGrid[data-density="sm"] .pad-bottom { display: none; }
     #padGrid[data-density="xs"] .pad-bottom,
@@ -653,7 +660,7 @@
     #padGrid[data-density="xs"] .pad-top { position: absolute; top: 5px; right: 5px; padding: 0; }
     #padGrid[data-density="xs"] .pad-edit-btn { width: 20px; height: 20px; }
     #padGrid[data-density="xs"] .sampler-pad { padding: 4px 6px; }
-    #padGrid[data-density="xs"] .pad-name { font-size: 12px; }
+    #padGrid[data-density="xs"] .pad-name { --name-max: 12px; }
     #padGrid[data-density="xs"] .sampler-pad.has-grip { padding-top: 12px; }
     #padGrid[data-density="xs"] .pad-grip { height: 9px; }
     #padGrid[data-density="xs"] .pad-top { top: 12px; }
@@ -1369,6 +1376,9 @@
       }
     }
     @container (max-width: 100px) {
+      .pad-name { margin-inline: -8px; }   /* 細いパッドでは名前に左右の余白も使い、なるべく1行に */
+      .pad-top { margin-inline: -4px; gap: 2px; }
+      .pad-edit-btn { flex-shrink: 0; }
       .pad-mode-badge.is-default { display: none; }
       .pad-mode-badge { padding-left: 3px; padding-right: 3px; letter-spacing: 0; }
     }
@@ -1771,7 +1781,7 @@
             <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
           </svg>
         </div>
-        <span class="font-extrabold tracking-wider text-sm sm:text-base text-slate-100 truncate">
+        <span class="brand-word font-extrabold tracking-wider text-sm sm:text-base text-slate-100 truncate">
           LIVEPAD <span class="text-accent-400">DECK</span>
         </span>
         <span id="devBadge" class="dev-badge hidden" title="テスト版です。保存データとGoogleドライブのフォルダは公開版と別です">DEV</span>
@@ -1824,8 +1834,8 @@
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
-          <span class="hidden md:inline">PERFORMANCE LOCK</span>
-          <span class="md:hidden">LOCK</span>
+          <span class="hidden lg:inline">PERFORMANCE LOCK</span>
+          <span class="lg:hidden">LOCK</span>
           <span id="lockStatePill" class="px-1.5 py-0.5 rounded text-[11px] font-mono-num bg-slate-800 text-slate-400">OFF</span>
         </button>
 
@@ -9239,6 +9249,12 @@ registerProcessor('livepad-rec', LivepadRec);
       if ((grid.dataset.density || '') !== density) grid.dataset.density = density;
     }
 
+    /** パッド名の長さ（全角1・半角0.6）：文字の大きさを決めるのに使う */
+    function padNameLen(name) {
+      const n = [...String(name || '')].reduce((sum, ch) => sum + (/[\x20-\x7e\uff61-\uff9f]/.test(ch) ? 0.6 : 1), 0);
+      return Math.max(2, n).toFixed(2);
+    }
+
     function renderPads() {
       const grid = document.getElementById('padGrid');
       const bank = state.banks[state.activeBankIndex];
@@ -9310,7 +9326,7 @@ registerProcessor('livepad-rec', LivepadRec);
           </div>
 
           <div class="relative z-10 flex-1 flex items-center justify-center text-center px-1 min-h-0">
-            <span class="pad-name ${isIphone ? 'text-base sm:text-lg' : 'text-xs sm:text-sm lg:text-base'} font-extrabold leading-tight line-clamp-2 ${isEmpty ? 'text-slate-500' : 'text-slate-100 drop-shadow'}">
+            <span class="pad-name${isIphone ? ' is-iphone' : ''} font-extrabold leading-tight line-clamp-2 ${isEmpty ? 'text-slate-500' : 'text-slate-100 drop-shadow'}" style="--name-len: ${padNameLen(isEmpty ? '+ Add Sounds' : pad.name)}">
               ${isEmpty ? '+ Add Sounds' : pad.name}
             </span>
           </div>
