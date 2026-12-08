@@ -244,17 +244,6 @@
       border-color: #047857;
     }
 
-    /* PANIC STOP ボタン */
-    .panic-btn {
-      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
-      box-shadow: inset 0 1px 1px rgba(255,255,255,0.28), 0 4px 14px rgba(220, 38, 38, 0.35);
-      transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
-    }
-    .panic-btn:hover { filter: brightness(1.08); }
-    .panic-btn:active, .panic-btn.triggered {
-      transform: scale(0.97);
-      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5), 0 0 22px rgba(239, 68, 68, 0.75);
-    }
 
     /* LEDセグメント */
     .led-seg {
@@ -445,7 +434,7 @@
     /* MIXER：縦フェーダー＋縦メーター */
     .mixer-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) clamp(70px, 26%, 92px);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       column-gap: 4px;
       row-gap: 5px;
       justify-items: center;
@@ -453,27 +442,6 @@
       grid-template-rows: auto 150px auto auto;
     }
     #panel-mixer.is-floating .mixer-grid { grid-template-rows: auto minmax(80px, 1fr) auto auto; }
-    .mixer-actions {
-      grid-column: 5;
-      grid-row: 1 / span 4;
-      align-self: end;   /* PANIC STOP・DUCK は下に寄せる */
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-left: 6px;
-    }
-    .square-btn {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      touch-action: none;
-    }
     .duck-pad {
       border: 1px solid rgba(251,191,36,.45);
       background: linear-gradient(180deg, #2a2412 0%, #1c180c 100%);
@@ -483,6 +451,17 @@
       cursor: pointer;
     }
     .duck-pad:hover { border-color: rgba(251,191,36,.75); }
+    /* BGM DECK の再生ボタンの並びに置く DUCK（押し続けやすいよう横に広め） */
+    .duck-inline {
+      flex: 1 1 auto; min-width: 50px; max-width: 150px; height: 32px; padding: 0 6px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 12px; font-weight: 900; letter-spacing: .08em; line-height: 1;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    @media (pointer: coarse) { .duck-inline { height: 36px; } }
+    .bgm-transport { container-type: inline-size; }
+    @container (max-width: 280px) { .duck-inline svg { display: none; } }   /* 狭いときは文字だけ */
     .duck-pad.is-active {
       background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
       color: #1a1205;
@@ -577,8 +556,7 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,.7);
     }
     /* 返し（PCだけ）：フェーダーが1本増えるぶん列を足す */
-    html:not(.no-obs) .mixer-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) clamp(66px, 24%, 92px); }
-    html:not(.no-obs) .mixer-actions { grid-column: 6; }
+    html:not(.no-obs) .mixer-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .vfader.is-monitor { --fc: 167 139 250; }
     .vfader.is-monitor.is-off { opacity: .35; pointer-events: none; }
     #monitorValue.is-off { color: rgb(var(--n-64748b)); }
@@ -1305,13 +1283,20 @@
     .compact-only { display: none !important; }
     #deviceShell.is-compact .compact-only { display: flex !important; }
     .panic-mini {
+      display: flex; flex-shrink: 0; margin-right: 6px;   /* 隣のボタンと押し間違えないよう少し離す */
       align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px;
       font-size: 11px; font-weight: 900; letter-spacing: .06em; color: #fff;
       background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
       border: 1px solid rgba(248,113,113,.5);
       box-shadow: 0 0 12px rgba(239,68,68,.35);
     }
-    .panic-mini:active { transform: scale(.96); }
+    .panic-mini:hover { filter: brightness(1.08); }
+    .panic-mini:active, .panic-mini.triggered { transform: scale(.96); box-shadow: 0 0 22px rgba(239,68,68,.8); }
+    .panic-key {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 0;
+      padding: 0 4px; border-radius: 4px; background: rgba(0,0,0,.25); color: #fee2e2;
+    }
+    @media (max-width: 1279.98px) { .panic-key { display: none !important; } }
 
     /* ===== PITCH DECK（BGMの速さ・音程） ===== */
     .pitch-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -1441,17 +1426,17 @@
        --hit-y／--hit-x は上下／左右にどれだけ広げるか。隣のボタンと重ならない量にしている */
     @media (pointer: coarse) {
       .help-btn::before { inset: -14px; }
-      :is(#btnOpenSettings, #btnYtPill, #btnObsPill, #btnWakeLock, #btnLayoutEdit, #btnAccount, #btnPerfLock, #btnPanicMini,
+      :is(#btnOpenSettings, #btnYtPill, #btnObsPill, #btnWakeLock, #btnLayoutEdit, #btnAccount, #btnPerfLock, #btnPanicStop,
           #btnLayoutIpad, #btnLayoutIphone, .col-tabs button, #btnBgmPrev, #btnBgmPlay, #btnBgmNext, #btnBgmRepeat, #btnBgmXfade,
           #btnAddBgm, #btnRecArm, #btnEqToggle, #btnDuckToggle, #btnRenameBank, .bgm-folder-add, #btnTempoRange, #btnTempoReset,
           #fxTargetGroup button, #btnFxLink, #keyPads .key-pad, #bankTabs button, .bgm-new-folder, #btnFxOrder) { position: relative; }
-      :is(#btnOpenSettings, #btnYtPill, #btnObsPill, #btnWakeLock, #btnLayoutEdit, #btnAccount, #btnPerfLock, #btnPanicMini,
+      :is(#btnOpenSettings, #btnYtPill, #btnObsPill, #btnWakeLock, #btnLayoutEdit, #btnAccount, #btnPerfLock, #btnPanicStop,
           #btnLayoutIpad, #btnLayoutIphone, .col-tabs button, #btnBgmPrev, #btnBgmPlay, #btnBgmNext, #btnBgmRepeat, #btnBgmXfade,
           #btnAddBgm, #btnRecArm, #btnEqToggle, #btnDuckToggle, #btnRenameBank, .bgm-folder-add, #btnTempoRange, #btnTempoReset,
           #fxTargetGroup button, #btnFxLink, #keyPads .key-pad, #bankTabs button, .bgm-new-folder, #btnFxOrder)::after {
         content: ''; position: absolute; inset: calc(-1 * var(--hit-y, 6px)) calc(-1 * var(--hit-x, 3px));
       }
-      :is(#btnOpenSettings, #btnYtPill, #btnObsPill, #btnWakeLock, #btnLayoutEdit, #btnAccount, #btnPerfLock, #btnPanicMini, #btnLayoutIpad, #btnLayoutIphone) { --hit-y: 7px; --hit-x: 3px; }
+      :is(#btnOpenSettings, #btnYtPill, #btnObsPill, #btnWakeLock, #btnLayoutEdit, #btnAccount, #btnPerfLock, #btnPanicStop, #btnLayoutIpad, #btnLayoutIphone) { --hit-y: 7px; --hit-x: 3px; }
       :is(#btnAddBgm, #btnRecArm, #btnEqToggle, #btnDuckToggle, #btnRenameBank, .bgm-folder-add, #btnTempoRange, #btnTempoReset) { --hit-y: 8px; --hit-x: 3px; }
       :is(.col-tabs button, #keyPads .key-pad) { --hit-y: 6px; --hit-x: 0px; }
       :is(#btnBgmPrev, #btnBgmPlay, #btnBgmNext, #btnBgmRepeat, #btnBgmXfade) { --hit-y: 6px; --hit-x: 2px; }
@@ -1945,10 +1930,11 @@
 
       <!-- 右：Wake Lock / Performance Lock / Settings -->
       <div id="headerTools" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- 狭い画面用：MIXERがタブの中に入るので、PANIC STOPをここにも置く -->
-        <button id="btnPanicMini" type="button" class="compact-only panic-mini" title="全SE・BGMを即フェード停止 [Esc]">
+        <!-- PANIC STOP：全部の音をすぐ止める。どの画面でもここ（DECKを並べ替えても動かない） -->
+        <button id="btnPanicStop" type="button" class="panic-mini" title="PANIC STOP：SE・BGM・FXの残響まで、全部の音をすぐ止める [Esc]" aria-label="PANIC STOP（全部の音をすぐ止める）">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><rect x="9" y="9" width="6" height="6" fill="currentColor"></rect></svg>
           PANIC
+          <span class="panic-key pc-only">Esc</span>
         </button>
         <!-- LAYOUT：各DECKの大きさ・並びを変える編集モード（広い画面のみ） -->
         <button id="btnLayoutEdit" type="button" aria-pressed="false" title="LAYOUT：DECKの大きさや並びを変える" class="layout-edit-btn compact-hide">
@@ -2060,8 +2046,8 @@
             <!-- プレイリスト（タップで再生 / 再生中の曲をタップで一時停止 / 長押しでメニュー / ≡ドラッグで並び替え） -->
             <div id="bgmList" class="bgm-list flex-1 min-h-[110px] overflow-y-auto bg-[rgb(var(--n-0e1118))] rounded-lg border border-[rgb(var(--n-242b38))] relative" role="listbox" aria-label="BGMリスト"></div>
 
-            <!-- Prev / Play-Pause / Next & X-FADE -->
-            <div class="flex items-center justify-between gap-1.5">
+            <!-- Prev / Play-Pause / Next・DUCK・X-FADE -->
+            <div class="bgm-transport flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-1">
                 <button id="btnBgmPrev" type="button" title="前の曲" class="w-8 h-8 rounded-lg bg-[rgb(var(--n-10131b))] hover:bg-[rgb(var(--n-1e2433))] border border-[rgb(var(--n-2a3242))] text-slate-300 flex items-center justify-center active:scale-95">
                   <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
@@ -2074,7 +2060,15 @@
                   <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                 </button>
               </div>
-              <button id="btnBgmXfade" type="button" class="px-2 py-1 rounded text-[11px] font-bold border transition-all bg-violet-500/20 text-violet-300 border-violet-500/40">X-FADE</button>
+              <!-- DUCK：押している間だけBGMを下げる（しゃべるとき用） -->
+              <button id="btnManualDuck" type="button" aria-pressed="false" title="DUCK：押している間だけBGMを下げる（離すと元に戻る）" class="duck-pad duck-inline is-off">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M17 7v9"></path><path d="M14 13l3 3 3-3"></path>
+                </svg>
+                <span>DUCK</span>
+              </button>
+              <button id="btnBgmXfade" type="button" class="shrink-0 whitespace-nowrap px-2 py-1 rounded text-[11px] font-bold border transition-all bg-violet-500/20 text-violet-300 border-violet-500/40">X-FADE</button>
             </div>
 
             <!-- シークバー＋リピート -->
@@ -2360,27 +2354,6 @@
                 <!-- 左右（PAN）：SE・BGM の % の下。真ん中でカチッと止まり、ダブルタップで真ん中に戻る -->
                 <div id="panSe" class="mixer-pan" style="grid-column: 1" aria-label="SEの左右（PAN）"></div>
                 <div id="panBgm" class="mixer-pan" style="grid-column: 2" aria-label="BGMの左右（PAN）"></div>
-
-                <!-- 右側：PANIC STOP（上）と DUCK（下）。押しやすい正方形ボタン -->
-                <div class="mixer-actions">
-                  <button id="btnPanicStop" type="button" title="全SE・BGMを即フェード停止 [Esc]" class="panic-btn square-btn border border-red-400/40 cursor-pointer">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                      <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
-                      <rect x="9" y="9" width="6" height="6" fill="currentColor"></rect>
-                    </svg>
-                    <span class="text-[11px] font-black tracking-wider text-white leading-none">PANIC</span>
-                    <span class="text-[11px] font-black tracking-wider text-white leading-none">STOP</span>
-                    <span class="pc-only text-[11px] font-mono-num font-bold text-red-100/80 leading-none">Esc</span>
-                  </button>
-                  <button id="btnManualDuck" type="button" aria-pressed="false" title="DUCK：押している間だけBGMを下げる（離すと元に戻る）" class="duck-pad square-btn is-off">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                      <path d="M17 7v9"></path><path d="M14 13l3 3 3-3"></path>
-                    </svg>
-                    <span class="text-[12px] font-black tracking-wider leading-none">DUCK</span>
-                    <span class="text-[11px] font-bold leading-none opacity-80">BGM↓</span>
-                  </button>
-                </div>
               </div>
               <div class="panel-resize" data-resize="mixer" title="ドラッグで大きさを変更"></div>
             </section>
@@ -5886,6 +5859,10 @@ registerProcessor('livepad-rec', LivepadRec);
           { name: 'TRANSPORT', text: [
             '<b>⏮ ⏭</b>：前の曲・次の曲。<b>▶</b>：再生／一時停止（PCはスペースキーでも）',
             'シークバーを動かすと、再生位置を変えられます'
+          ] },
+          { name: 'DUCK', fig: 'duck', text: [
+            '<b>DUCK</b> を押している間だけ、BGMを今の音量の80%に下げます（下げ幅は設定の「DUCKボタン」で変えられます）。離すと元に戻ります。しゃべるときに使います',
+            'OBSとつないでマイクの声でBGMが自動で下がっている間は、DUCK のまわりが緑に光ります'
           ] }
         ]
       },
@@ -5951,8 +5928,8 @@ registerProcessor('livepad-rec', LivepadRec);
           ] },
           { name: 'SIGNAL FLOW', fig: 'flow', text: '音はこの順に流れます。DUCK（AUTO DUCKINGとDUCKボタン）・EQ・PITCH DECK（TEMPO・KEY）はBGMだけにかかります。FX PADは、FXごとに BGM・ALL・SE のどれにかけるかを選べます。' },
           { name: 'MON：返し（PC・OBS連携）', text: '自分のヘッドホンやスピーカーに聞こえる LIVEPAD の音だけを下げます。下げたぶん OBS の「LIVEPAD DECK Audio」を同じだけ上げるので、<b>配信の音量は変わりません</b>。OBSにつないで「LIVEPAD DECK Audio」があるときに使えます（−26dBまで）。ダブルクリックで 0dB に戻ります。' },
-          { name: 'DUCK', fig: 'duck', text: '押している間だけ、BGMを今の音量の80%に下げます（下げ幅は設定の「DUCKボタン」で変えられます）。離すと元に戻ります。' },
-          { name: 'PANIC STOP', text: 'SE・BGM・FXの残響まで、全部の音をすぐに止めます。PCでは Esc キーでも押せます。' }
+          { name: 'PANIC STOP（画面の上）', text: '画面の一番上にある赤い <b>PANIC</b> で、SE・BGM・FXの残響まで、全部の音をすぐに止めます。PCでは Esc キーでも押せます。DECKの並びを変えても、いつも同じ場所にあります。' },
+          { name: 'DUCK', text: 'BGM DECK の再生ボタンの並びに移りました（BGM DECK の「?」に説明があります）。' }
         ]
       },
       layout: {
@@ -6091,7 +6068,7 @@ registerProcessor('livepad-rec', LivepadRec);
       { panel: 'fx', title: 'FX PAD', text: 'パッドを指でなぞると、BGMやSEにエフェクトがかかります' },
       { panel: 'mixer', title: 'MIXER', text: 'BGM・SE・全体の音量。<b>DUCK</b> を押している間はBGMが下がり、<b>PANIC STOP</b> で全部止まります' },
       { target: 'headerTools', title: '右上のボタン', list: [
-        ['btnPanicMini', 'PANIC', '全部止める'],
+        ['btnPanicStop', 'PANIC', '全部の音をすぐ止める'],
         ['btnLayoutEdit', 'LAYOUT', 'DECKの並びを変える'],
         ['btnWakeLock', 'WAKE', '画面が消えないようにする'],
         ['btnPerfLock', 'LOCK', '配信中の誤操作を防ぐ'],
@@ -9587,8 +9564,8 @@ registerProcessor('livepad-rec', LivepadRec);
 
     function updateXfadeUI() {
       $('btnBgmXfade').className = state.bgm.crossfade
-        ? 'px-2 py-1 rounded text-[11px] font-bold border transition-all bg-violet-500/20 text-violet-300 border-violet-500/40'
-        : 'px-2 py-1 rounded text-[11px] font-bold border transition-all bg-[rgb(var(--n-0e1118))] text-slate-500 border-[rgb(var(--n-242b38))]';
+        ? 'shrink-0 whitespace-nowrap px-2 py-1 rounded text-[11px] font-bold border transition-all bg-violet-500/20 text-violet-300 border-violet-500/40'
+        : 'shrink-0 whitespace-nowrap px-2 py-1 rounded text-[11px] font-bold border transition-all bg-[rgb(var(--n-0e1118))] text-slate-500 border-[rgb(var(--n-242b38))]';
     }
 
     /** DUCKボタン：OFF＝灰 / ON＝黄色枠 / 作動中（BGMを下げている間）＝黄色く点灯 */
@@ -12764,7 +12741,6 @@ registerProcessor('livepad-rec', LivepadRec);
           applyColTabs();
         });
       });
-      $('btnPanicMini').addEventListener('click', () => $('btnPanicStop').click());
     }
 
     function dockAllPanels() {
