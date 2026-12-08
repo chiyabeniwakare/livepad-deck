@@ -1723,6 +1723,28 @@
       font-size: 11px; font-weight: 700; color: rgb(var(--n-3b4559)); pointer-events: none; transition: opacity .15s ease;
     }
     .fx-pad.is-engaged .fx-pad-hint, .fx-pad.is-used .fx-pad-hint { opacity: 0; }
+    /* PAN の AUTO スイッチ（XYパッドの右上。PANを選んでいるときだけ） */
+    .fx-pad-auto {
+      position: absolute; top: 6px; right: 6px; z-index: 1;
+      height: 26px; padding: 0 10px; border-radius: 8px;
+      border: 1.5px solid rgb(var(--ac-400) / .35);
+      background: rgb(var(--n-0f1218) / .9);
+      color: rgb(var(--n-cbd5e1));
+      font-size: 11px; font-weight: 800; letter-spacing: .06em;
+      touch-action: manipulation; cursor: pointer;
+      transition: transform .06s ease, border-color .12s ease, background-color .12s ease, box-shadow .12s ease, color .12s ease;
+    }
+    .fx-pad-auto:hover { border-color: rgb(var(--ac-400) / .7); }
+    .fx-pad-auto:active { transform: scale(.95); }
+    .fx-pad-auto.is-on {
+      color: #1a1205;
+      border-color: #fde68a;
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+      box-shadow: 0 0 12px rgba(245,158,11,.45), inset 0 1px 0 rgba(255,255,255,.4);
+    }
+    @media (pointer: coarse) { .fx-pad-auto { height: 30px; padding: 0 12px; } }
+    /* 公開版ではYouTubeコメントの機能を隠す（YT_ENABLED） */
+    html.no-yt :is(#btnYtPill, .edit-yt, .pad-yt-tag) { display: none !important; }
     @container (max-height: 120px) {
       .fx-axis-y { display: none; }
     }
@@ -2235,6 +2257,7 @@
                 <span id="fxAxisX0" class="fx-axis fx-axis-x0"></span>
                 <span id="fxAxisX1" class="fx-axis fx-axis-x1"></span>
                 <span class="fx-pad-hint">TOUCH &amp; DRAG</span>
+                <button id="btnFxPanAuto" type="button" class="fx-pad-auto hidden" aria-pressed="false" title="AUTO：ONで音が左右に自動で揺れる（横＝速さ・上＝振れ幅）／OFFで指の位置に置く（横＝左右・上＝遠さ）">AUTO</button>
               </div>
               <!-- 右の列：上に BGM／ALL／SE（縦並び）、下に HOLD・TEMPO -->
               <div class="fx-side">
@@ -2246,7 +2269,7 @@
                 </div>
                 <div class="fx-side-gap"></div>
                 <button id="btnFxHold" type="button" class="fx-side-btn" aria-pressed="false" title="ON：指を離してもエフェクトをかけたままにする。固定したまま別のFXに切り替えると重ねてかけられる（もう一度押すと全部外れる）">HOLD</button>
-                <button id="btnFxTempo" type="button" class="fx-side-btn" title="曲に合わせて4回ほどタップすると、ECHO・GATE・ROLLの間隔が曲のテンポに揃います">
+                <button id="btnFxTempo" type="button" class="fx-side-btn" title="曲に合わせて4回ほどタップすると、ECHO・GATE・ROLL・AUTO PANの間隔が曲のテンポに揃います">
                   TEMPO<span class="flex items-center gap-1"><span id="fxTempoLed" class="fx-tempo-led"></span><span id="fxBpm" class="fx-bpm">120</span></span>
                 </button>
               </div>
@@ -3071,6 +3094,9 @@
     // =========================================================================
     const APP_CHANNEL = (/\/dev(\/|\/index\.html)?$/.test(location.pathname) || new URLSearchParams(location.search).has('dev')) ? 'dev' : 'prod';
     const IS_DEV = APP_CHANNEL === 'dev';
+    // YouTubeのコメントで鳴らす：まだテスト版だけ（公開版では入口を隠す。true にすると公開版にも出る）
+    const YT_ENABLED = IS_DEV;
+    document.documentElement.classList.toggle('no-yt', !YT_ENABLED);
     const APP_BUILD = '__APP_BUILD__';   // ビルドしたとき日時とコミットに置き換わる（_tools/build.py）
 
     // 端末の種類。OBS連携は、OBSが動くPC（Windows・Mac・Linux）で開いたときだけ出す
@@ -3853,9 +3879,9 @@
     //   指を置いている間だけかかる（HOLD中は指を離してもかかったまま）
     // =========================================================================
     // かかる順番（重ねたとき）。音を刻む・削るもの → 音程 → 残響 → 盛り上げ → 再生を止める/戻すもの の順
-    const FX_ORDER = ['gate', 'roll', 'filter', 'lofi', 'flanger', 'pitch', 'freeze', 'echo', 'reverb', 'riser', 'backspin', 'tape'];
+    const FX_ORDER = ['gate', 'roll', 'filter', 'lofi', 'flanger', 'pitch', 'freeze', 'pan', 'echo', 'reverb', 'riser', 'backspin', 'tape'];
     // ボタンの並び（初期値）。FXリストで並び替えられる
-    const FX_DEFAULT_SEQ = ['filter', 'echo', 'gate', 'pitch', 'tape', 'roll', 'reverb', 'freeze', 'backspin', 'lofi', 'riser', 'flanger'];
+    const FX_DEFAULT_SEQ = ['filter', 'echo', 'gate', 'pitch', 'tape', 'roll', 'reverb', 'freeze', 'backspin', 'lofi', 'riser', 'flanger', 'pan'];
     const FX_TARGETS = ['bgm', 'all', 'se'];
     const FX_INFO = {
       filter: { name: 'FILTER', short: 'FLT', label: 'FILTER', color: '#22d3ee', x0: 'DARK', x1: 'BRIGHT', y: 'RESONANCE', desc: 'こもった音／シャリシャリした音' },
@@ -3869,8 +3895,15 @@
       backspin: { name: 'BACKSPIN', short: 'SPIN', label: 'BACKSPIN', color: '#e879f9', x0: 'SHORT', x1: 'LONG', y: 'SPEED', desc: 'レコードを逆回転させる「キュルキュルッ」' },
       lofi: { name: 'LO-FI', short: 'LOFI', label: 'LO-FI', color: '#a3e635', x0: 'MILD', x1: 'CRUSHED', y: 'NOISE', desc: '古いゲーム機・ラジオのような粗い音' },
       riser: { name: 'RISER', short: 'RISE', label: 'RISER', color: '#fde047', x0: 'SLOW', x1: 'FAST', y: 'LEVEL', desc: '「シューーッ」と上がっていくノイズで盛り上げる' },
-      flanger: { name: 'FLANGER', short: 'FLG', label: 'FLANGER', color: '#818cf8', x0: 'SLOW', x1: 'FAST', y: 'DEPTH', desc: 'ジェット機のように「シュワーッ」とうねる' }
+      flanger: { name: 'FLANGER', short: 'FLG', label: 'FLANGER', color: '#818cf8', x0: 'SLOW', x1: 'FAST', y: 'DEPTH', desc: 'ジェット機のように「シュワーッ」とうねる' },
+      pan: { name: 'PAN', short: 'PAN', label: 'PAN', color: '#2dd4bf', x0: 'LEFT', x1: 'RIGHT', y: 'FAR', desc: '音を左右・奥に置く（AUTOのときは左右に揺らす）' }
     };
+    // PAN の AUTO のとき：横は往復の速さ、縦は振れ幅
+    const FX_PAN_AUTO_AXIS = { x0: 'SLOW', x1: 'FAST', y: 'WIDTH' };
+    // AUTO PAN の1往復の長さ（拍）。横の位置で段階的に切り替える
+    const PAN_AUTO_STEPS = [
+      { beats: 8, label: '2BAR' }, { beats: 4, label: '1BAR' }, { beats: 2, label: '1/2' }, { beats: 1, label: '1/4' }
+    ];
     // 音のかかり方：send＝元の音に残響を足す（離しても残響は自然に消える）、add＝元の音に足す、gen＝音を作って足す、それ以外＝元の音と入れ替える
     const FX_KIND = { echo: 'send', reverb: 'send', flanger: 'add', riser: 'gen' };
     // AudioWorklet で作るFX（読み込みが終わるまでは使えない）
@@ -3891,9 +3924,10 @@
 
     // state の初期化時（この行より前）にも呼ばれるので、ここでは定数を使わず値を直接書く
     function createDefaultFx() {
-      const ids = ['filter', 'echo', 'gate', 'pitch', 'tape', 'roll', 'reverb', 'freeze', 'backspin', 'lofi', 'riser', 'flanger'];
+      const ids = ['filter', 'echo', 'gate', 'pitch', 'tape', 'roll', 'reverb', 'freeze', 'backspin', 'lofi', 'riser', 'flanger', 'pan'];
       return {
         effect: 'filter', depth: 0.85, bpm: 120,
+        panAuto: false,                                            // PAN：ON＝左右に自動で揺らす／OFF＝指の位置に置く
         order: ids.slice(),                                        // ボタンの並び
         link: false,                                               // LINK：ONの間は BGM／ALL／SE を全FX共通にする
         holds: Object.fromEntries(ids.map(k => [k, false])),      // HOLD（FXごと）
@@ -3914,6 +3948,7 @@
           FX_DEFAULT_SEQ.forEach(k => { if (!seen.has(k)) o.push(k); });   // 新しく増えたFXは後ろに足す
           return o;
         })(),
+        panAuto: !!f.panAuto,
         link: !!f.link,
         holds: Object.fromEntries(FX_ORDER.map(k => [k, !!(f.holds && f.holds[k])])),
         targets: Object.fromEntries(FX_ORDER.map(k => {
@@ -3975,6 +4010,22 @@
       if (effect === 'riser') {
         const time = 8 - x * 7;
         return { time, mix: 0.15 + 0.85 * y, label: `RISER ${time.toFixed(1)}s` };
+      }
+      if (effect === 'pan') {
+        if (state.fx.panAuto) {
+          // AUTO：横で往復の速さ（曲のテンポに合わせる）、上ほど左右いっぱいまで振れる
+          const s = PAN_AUTO_STEPS[fxStepIndex(x, PAN_AUTO_STEPS.length)];
+          const period = beat * s.beats;
+          return { auto: true, rate: 1 / period, width: 0.1 + 0.9 * y, label: `AUTO ${s.label}`, period };
+        }
+        // 指で置く：横が左右の位置（真ん中付近は真ん中にそろえる）、上ほど遠く（小さく・こもって・少し響く）
+        let pos = x * 2 - 1;
+        if (Math.abs(pos) < 0.04) pos = 0;
+        const amt = Math.round(Math.abs(pos) * 100);
+        return {
+          auto: false, pos, dist: y,
+          label: amt === 0 ? 'PAN C' : `PAN ${pos < 0 ? 'L' : 'R'}${amt}`
+        };
       }
       if (effect === 'flanger') {
         const rate = 0.05 * Math.pow(80, x);
@@ -4442,6 +4493,12 @@ registerProcessor('livepad-rec', LivepadRec);
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
     }
 
+    /** XYパッドの軸の名前（PAN は AUTO のオン・オフで変わる） */
+    function fxAxisInfo(k) {
+      const info = FX_INFO[k];
+      return k === 'pan' && state.fx.panAuto ? FX_PAN_AUTO_AXIS : { x0: info.x0, x1: info.x1, y: info.y };
+    }
+
     /** 表示窓に一時的に文字を出す（テンポやDEPTHを変えたとき） */
     function fxFlash(text, ms = 1200) {
       fxUi.flash = text;
@@ -4506,10 +4563,14 @@ registerProcessor('livepad-rec', LivepadRec);
       depth.style.setProperty('--d', f.depth.toFixed(3));
       depth.setAttribute('aria-valuenow', String(Math.round(f.depth * 100)));
       document.getElementById('fxDepthValue').textContent = String(Math.round(f.depth * 100));
-      const info = FX_INFO[f.effect];
+      const info = fxAxisInfo(f.effect);
       document.getElementById('fxAxisX0').textContent = `← ${info.x0}`;
       document.getElementById('fxAxisX1').textContent = `${info.x1} →`;
       document.getElementById('fxAxisY').textContent = `${info.y} →`;
+      const auto = document.getElementById('btnFxPanAuto');
+      auto.classList.toggle('hidden', f.effect !== 'pan');
+      auto.classList.toggle('is-on', f.panAuto);
+      auto.setAttribute('aria-pressed', String(f.panAuto));
       fxUi.dirty = true;
       updateFxDisplay();
     }
@@ -4576,6 +4637,30 @@ registerProcessor('livepad-rec', LivepadRec);
         g.fillText('ROOM', w / 6, 6);
         g.fillText('HALL', w / 2, 6);
         g.fillText('DOME', (w * 5) / 6, 6);
+      } else if (sel === 'pan') {
+        g.strokeStyle = 'rgba(148,163,184,0.12)';
+        g.setLineDash([3, 4]);
+        if (state.fx.panAuto) {
+          // AUTO：往復の速さの段階（文字は AUTO スイッチの下に並べる）
+          const n = PAN_AUTO_STEPS.length;
+          const cur = selActive ? fxStepIndex(selActive.x, n) : -1;
+          for (let k = 0; k < n; k++) {
+            const x0 = (w * k) / n;
+            if (k === cur) {
+              g.fillStyle = hexA(selColor, 0.07);
+              g.fillRect(x0, 0, w / n, h);
+            }
+            if (k > 0) line(Math.round(x0) + 0.5, 0, Math.round(x0) + 0.5, h);
+            g.fillStyle = k === cur ? hexA(selColor, 0.95) : 'rgba(100,116,139,0.6)';
+            g.fillText(PAN_AUTO_STEPS[k].label, x0 + w / n / 2, 40);
+          }
+        } else {
+          // 指で置く：真ん中の縦線＝真ん中から聞こえる
+          line(Math.round(w / 2) + 0.5, 0, Math.round(w / 2) + 0.5, h);
+          g.fillStyle = 'rgba(100,116,139,0.6)';
+          g.fillText('C', w / 2, 6);
+        }
+        g.setLineDash([]);
       } else if (sel === 'tape') {
         g.fillStyle = 'rgba(100,116,139,0.6)';
         g.fillText('STOP', w / 2, 6);
@@ -4644,6 +4729,17 @@ registerProcessor('livepad-rec', LivepadRec);
         glow.addColorStop(1, hexA(c, 0));
         g.fillStyle = glow;
         g.fillRect(px - r, py - r, r * 2, r * 2);
+        // AUTO PAN：今、音が聞こえている左右の位置を、指の高さに小さな輪で動かして見せる
+        if (k === 'pan' && a.params && a.params.auto && a.panLfoAt) {
+          const ph = ((now - a.panLfoAt) / 1000) * a.params.rate;
+          const sx = w / 2 + Math.sin(ph * Math.PI * 2) * a.params.width * (w / 2 - 8);
+          g.strokeStyle = hexA(c, 0.25);
+          g.lineWidth = 1;
+          line(w / 2 - a.params.width * (w / 2 - 8), py, w / 2 + a.params.width * (w / 2 - 8), py);
+          g.strokeStyle = hexA(c, 0.9);
+          g.lineWidth = 2;
+          g.beginPath(); g.arc(sx, py, 7, 0, Math.PI * 2); g.stroke();
+        }
         // エコー・ゲートは刻みに合わせて輪が広がる
         const p = a.params;
         if (p && p.period) {
@@ -5043,6 +5139,17 @@ registerProcessor('livepad-rec', LivepadRec);
       };
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => pad.addEventListener(t, end));
       window.addEventListener('blur', () => end());
+
+      // PAN の AUTO スイッチ（パッドの上にあるので、押してもパッドには触れたことにしない）
+      const autoBtn = document.getElementById('btnFxPanAuto');
+      autoBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      autoBtn.addEventListener('click', () => {
+        state.fx.panAuto = !state.fx.panAuto;
+        storage.saveState();
+        audioEngine.fxUpdate('pan');   // かけている途中なら、そのままなめらかに切り替わる
+        renderFxPad();
+        fxFlash(state.fx.panAuto ? 'AUTO PAN' : 'PAN');
+      });
 
       // FXボタンの列（並びは state.fx.order）と、並び替えリスト
       initFxButtonRow();
@@ -5502,7 +5609,8 @@ registerProcessor('livepad-rec', LivepadRec);
           tape: { top: 'STOP' },
           freeze: { top: 'HOLD THE SOUND' },
           backspin: { top: '◀◀ REWIND' },
-          riser: { top: 'BUILD UP ↗' }
+          riser: { top: 'BUILD UP ↗' },
+          pan: { mid: 'C' }
         };
         // ボタンの並び（FXリストで変えた並び）と同じ順に並べる
         const cells = state.fx.order.map(k => Object.assign({ k, name: FX_INFO[k].name, y: FX_INFO[k].y, x0: FX_INFO[k].x0, x1: FX_INFO[k].x1 }, extra[k] || {}));
@@ -5593,7 +5701,8 @@ registerProcessor('livepad-rec', LivepadRec);
       },
       fxOrder() {
         const items = [['IN', null]].concat(FX_ORDER.map(k => [FX_INFO[k].short, k]), [['MASTER', null]]);
-        const per = Math.ceil(items.length / 2);
+        const rows = Math.ceil(items.length / 7);
+        const per = Math.ceil(items.length / rows);
         let b = '';
         items.forEach(([label, k], i) => {
           const row = Math.floor(i / per);
@@ -5611,7 +5720,7 @@ registerProcessor('livepad-rec', LivepadRec);
             b += HF.p(`M${x + 18.5} ${y + 22} V${my} H19.5 V${y + 36}`, 'hf-arw', ' fill="none"') + HF.head(19.5, y + 36, Math.PI / 2, 'hf-arwh', 3.5);
           }
         });
-        return HF.svg(300, 70, b);
+        return HF.svg(300, rows * 36 - 2, b);
       },
       fxRow() {
         let b = '';
@@ -5857,19 +5966,22 @@ registerProcessor('livepad-rec', LivepadRec);
             '<b>BACKSPIN</b>：レコードを逆回転させたように、今までの音を逆向きに戻して止まる。右ほど長く、上ほど速く回す。触った瞬間に1回だけ回ります',
             '<b>LO-FI</b>：古いゲーム機やラジオのような粗い音。右ほど粗く、上ほどノイズが増えてこもる',
             '<b>RISER</b>：「シューーッ」と上がっていくノイズを曲に足して盛り上げる。触っている間、だんだん高く大きくなる。右ほど速く上がり（左8秒〜右1秒）、上ほど大きい',
-            '<b>FLANGER</b>：ジェット機のように「シュワーッ」とうねる。右ほど速くうねり、上ほど深い'
+            '<b>FLANGER</b>：ジェット機のように「シュワーッ」とうねる。右ほど速くうねり、上ほど深い',
+            '<b>PAN</b>：音を置く場所を変える。指の位置がそのまま音の場所で、左に置くと左から、右に置くと右から聞こえる（真ん中の線が真ん中）。上ほど遠くで鳴っているように、小さく・こもって・少し響く',
+            '<b>PAN の AUTO</b>：PAN を選ぶとパッドの右上に <b>AUTO</b> が出ます。ONにすると、音が左右を自動で行き来します。横で1往復の速さ（曲のテンポに合わせて 2小節・1小節・2拍・1拍）、上ほど左右いっぱいまで振れる。HOLDしておけば、手を離しても揺れ続けます',
+            'PAN は左右2つのスピーカーやイヤホンで聞いたときに分かる効果です。スマホ本体のスピーカーや片耳では分かりにくいことがあります'
           ] },
           { name: 'HOLD・重ねがけ', fig: 'fxHold', text: [
             '<b>HOLD</b> はFXごとにON／OFFします。ONのFXは指を離してもかかったまま（ボタンに HOLD の札が付きます）',
             'そのまま別のFXに切り替えてパッドを触ると、重ねてかけられます',
             'HOLDをOFFにするか、FXボタンを長押しすると、そのFXが外れます'
           ] },
-          { name: 'ORDER', fig: 'fxOrder', text: '重ねたときは <b>GATE → ROLL → FILTER → LO-FI → FLANGER → PITCH → FREEZE → ECHO → REVERB → RISER → BACKSPIN → TAPE STOP</b> の順にかかります。ボタンの並び（≡ のリスト）を変えても、この順番は変わりません。' },
+          { name: 'ORDER', fig: 'fxOrder', text: '重ねたときは <b>GATE → ROLL → FILTER → LO-FI → FLANGER → PITCH → FREEZE → PAN → ECHO → REVERB → RISER → BACKSPIN → TAPE STOP</b> の順にかかります。ボタンの並び（≡ のリスト）を変えても、この順番は変わりません。' },
           { name: 'DEPTH・TEMPO・BGM / ALL / SE', text: [
             '<b>FX DEPTH</b>：かかり具合（元の音とエフェクト音の混ぜ具合）。重ねたもの全部に共通',
-            '<b>TEMPO</b>：曲に合わせて4回ほどタップすると、ECHO・GATE・ROLLの間隔が曲に揃います（ランプが拍に合わせて点滅）',
+            '<b>TEMPO</b>：曲に合わせて4回ほどタップすると、ECHO・GATE・ROLL・AUTO PANの間隔が曲に揃います（ランプが拍に合わせて点滅）',
             '<b>BGM / ALL / SE</b>：選んでいるFXを、BGMだけ・全体・SEだけのどれにかけるか。HOLDと同じくFXごとに選べ、BGM以外にしたFXはボタンに ALL・SE の札が付きます',
-            '<b>LINK</b>（BGM／ALL／SE の上）：ONの間は BGM／ALL／SE が<b>全部のFXで共通</b>になり、押すと12個まとめて変わります。ONにした瞬間、今選んでいるFXの設定に全部そろいます。OFFにしても設定はそのままで、そこからFXごとに変えられます'
+            '<b>LINK</b>（BGM／ALL／SE の上）：ONの間は BGM／ALL／SE が<b>全部のFXで共通</b>になり、押すと全部のFXがまとめて変わります。ONにした瞬間、今選んでいるFXの設定に全部そろいます。OFFにしても設定はそのままで、そこからFXごとに変えられます'
           ] }
         ]
       }
@@ -7144,6 +7256,22 @@ registerProcessor('livepad-rec', LivepadRec);
           flanger.in.connect(flanger.feed); flanger.feed.connect(flanger.delay);
           flanger.delay.connect(flanger.fb); flanger.fb.connect(flanger.delay);
           flanger.delay.connect(flanger.wet);
+          // PAN（左右に置く・揺らす。遠くに置くときは小さく・こもらせ、少し響きを足す）
+          //   元の音 → こもらせる → 小さく → 左右（AUTO は揺れの波を左右に足す）→ 加工
+          //   響き（小さい部屋）は左右に寄せず、まわり全体から聞こえるように足す
+          const pan = S.pan = stage();
+          pan.lp = biquad('lowpass', 20000, -3);
+          pan.level = gain(1);
+          pan.panner = ctx.createStereoPanner();
+          pan.lfo = null;
+          pan.lfoAmt = gain(0);
+          pan.lfoAmt.connect(pan.panner.pan);
+          pan.in.connect(pan.lp); pan.lp.connect(pan.level); pan.level.connect(pan.panner); pan.panner.connect(pan.wet);
+          pan.roomSend = gain(0);
+          pan.room = ctx.createConvolver();
+          pan.room.buffer = irSmall;
+          pan.in.connect(pan.roomSend);   // roomSend → 響き は、使うときだけつなぐ（fxPanRoomPower。CPUの節約）
+          pan.room.connect(pan.wet);
           // ECHO（元の音に足す。繰り返すたびに少しこもらせる。指を離しても残響は自然に消える）
           const echo = S.echo = stage();
           echo.feed = gain(0);
@@ -7188,6 +7316,8 @@ registerProcessor('livepad-rec', LivepadRec);
           reverbMuted: false,
           reverbOn: false,
           reverbOffTimer: null,
+          panRoomOn: false,
+          panRoomOffTimer: null,
           workletFailed: false,
           chains: { bgm: makeChain(), se: makeChain() }
         };
@@ -7357,6 +7487,33 @@ registerProcessor('livepad-rec', LivepadRec);
             if (st.node) st.node.port.postMessage(starting ? { capture: true, grain: p.grain } : { grain: p.grain });
           } else if (eff === 'backspin') {
             if (st.node && starting) st.node.port.postMessage({ spin: true, dur: p.dur, speed: p.speed });
+          } else if (eff === 'pan') {
+            const tc = starting ? 0.002 : 0.04;   // AUTO の切り替えや指の動きは、なめらかに移す
+            if (p.auto) {
+              if (!st.lfo) {
+                const o = this.ctx.createOscillator();
+                o.type = 'sine';
+                o.frequency.value = p.rate;
+                o.connect(st.lfoAmt);
+                o.start(now);   // BGM用とSE用で同じ瞬間に始めて、揺れをそろえる
+                st.lfo = o;
+                a.panLfoAt = performance.now();
+              } else {
+                set(st.lfo.frequency, p.rate, 0.02);
+              }
+              set(st.panner.pan, 0, tc);
+              set(st.lfoAmt.gain, p.width, starting ? 0.002 : 0.06);
+              set(st.level.gain, 1, tc);
+              set(st.lp.frequency, Math.min(20000, this.ctx.sampleRate * 0.45), tc);
+              set(st.roomSend.gain, 0, tc);
+            } else {
+              const d = p.dist;
+              set(st.lfoAmt.gain, 0, starting ? 0.002 : 0.06);
+              set(st.panner.pan, p.pos, starting ? 0.002 : 0.025);
+              set(st.level.gain, 1 - 0.55 * d, tc);   // 一番上で約 −7dB
+              set(st.lp.frequency, Math.min(20000 * Math.pow(4000 / 20000, d), this.ctx.sampleRate * 0.45), tc);   // 一番上で 4kHz より上を少し落とす
+              set(st.roomSend.gain, 0.55 * Math.pow(d, 1.2), tc);
+            }
           } else if (eff === 'flanger') {
             set(st.lfo.frequency, p.rate, 0.05);
             set(st.lfoAmt.gain, p.depth, 0.05);
@@ -7403,6 +7560,7 @@ registerProcessor('livepad-rec', LivepadRec);
           fx.reverbMuted = false;
           this.fxReverbPower(true);
         }
+        if (eff === 'pan') this.fxPanRoomPower(true);
         if (FX_WORKLET_NODES.includes(eff) && fx.workletFailed) showToast(`このブラウザでは${FX_INFO[eff].label}を使えません`);
         this.fxUpdate(eff, !was);
         this.fxApplyStage(eff, 0.008);
@@ -7424,6 +7582,7 @@ registerProcessor('livepad-rec', LivepadRec);
         fx.active[eff] = null;
         this.fxApplyStage(eff, 0.03);
         if (eff === 'reverb') this.fxReverbPower(false);
+        if (eff === 'pan') this.fxPanRoomPower(false);
         clearTimeout(fx.resetTimers[eff]);
         fx.resetTimers[eff] = setTimeout(() => {
           fx.resetTimers[eff] = null;
@@ -7453,8 +7612,35 @@ registerProcessor('livepad-rec', LivepadRec);
           } else if (eff === 'riser') {
             st.env.gain.cancelScheduledValues(now);
             st.env.gain.setTargetAtTime(0, now, 0.03);
+          } else if (eff === 'pan') {
+            if (st.lfo) {
+              try { st.lfo.stop(); } catch (e) { /* 停止済み */ }
+              st.lfo.disconnect();
+              st.lfo = null;
+            }
+            st.lfoAmt.gain.setTargetAtTime(0, now, 0.01);
+            st.panner.pan.setTargetAtTime(0, now, 0.01);
           }
         });
+      }
+
+      /** PAN の響き（遠くに置いたとき）を動かす／止める。止めるのは響きが消えたあと（約2秒後） */
+      fxPanRoomPower(on) {
+        const fx = this.fx;
+        clearTimeout(fx.panRoomOffTimer);
+        fx.panRoomOffTimer = null;
+        if (on) {
+          if (fx.panRoomOn) return;
+          this.fxEachStage('pan', (st) => { st.roomSend.connect(st.room); });
+          fx.panRoomOn = true;
+          return;
+        }
+        fx.panRoomOffTimer = setTimeout(() => {
+          fx.panRoomOffTimer = null;
+          if (fx.active.pan || !fx.panRoomOn) return;
+          this.fxEachStage('pan', (st) => { st.roomSend.disconnect(); });
+          fx.panRoomOn = false;
+        }, 2000);
       }
 
       /** REVERB の響きの部分を動かす／止める。止めるのは余韻が消えたあと（約6秒後） */
