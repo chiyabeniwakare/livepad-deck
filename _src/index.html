@@ -2568,6 +2568,9 @@
             コメントで鳴らす（YouTube・Twitch）
           </label>
           <p class="text-[11px] text-slate-500 mt-1">コメントがこのパッドの名前と同じとき、1回鳴らします（右上の CHAT ボタンでつなぎます）。OBS ACTION は動かしません</p>
+          <label class="block text-[11px] font-bold text-slate-300 mt-2.5 mb-1" for="editCommentWords">名前のほかに反応する言葉（, や 、 で区切る）</label>
+          <input id="editCommentWords" type="text" class="obs-input w-full" placeholder="例：&quot;ぱちぱち&quot;, 888, 👏" autocomplete="off" spellcheck="false">
+          <p class="text-[11px] text-slate-500 mt-1"><b class="text-slate-300">" " でくくると完全一致</b>（"草" なら「草」「草草草」で鳴り、「草生える」では鳴らない）。<b class="text-slate-300">くくらないと、含まれていれば鳴ります</b>（888 なら「8888888」「拍手888」でも鳴る）。パッドの名前は、書かなくても完全一致で反応します</p>
         </div>
       </div>
 
@@ -5835,6 +5838,10 @@ registerProcessor('livepad-rec', LivepadRec);
           { name: '鳴る条件', text: [
             'パッド編集（✎）で<b>「コメントで鳴らす」</b>をオンにしたパッドだけが鳴ります（最初は全部オフ）。オンのパッドには赤い <b>CHAT</b> の印が付きます',
             'コメント全体がパッドの名前と同じとき鳴ります。空白・全角半角・大文字小文字・「！」などの記号・絵文字・最後の「ｗ」は無視します（「拍手！」「拍手ｗ」は鳴り、「拍手したい」は鳴りません）',
+            '<b>名前のほかに反応する言葉</b>：パッド編集で <b>"ぱちぱち", 888, 👏</b> のように、, や 、 で区切っていくつでも足せます。パッドの名前は、書かなくても完全一致で反応します',
+            '<b>" " でくくった言葉は完全一致</b>：<b>"草"</b> なら「草」「草！」で鳴り、「草生える」では鳴りません。言葉をくり返しただけのコメント（「草草草」）と、3つ以上続く同じ文字の長さの違い（"888" と「8888888」）は同じとみなします。" " のほか “ ” ＂ 「 」 でもくくれます',
+            '<b>くくらない言葉は、含まれていれば鳴ります</b>：<b>888</b> なら「888」「88888888」「拍手888」で鳴り、「88」では鳴りません。<b>👏</b> なら 👏 が入ったコメントで鳴ります',
+            '「草」「w」のような短い言葉をくくらずに書くと、たくさんのコメントに反応します。狙った言葉だけにしたいときは " " でくくってください',
             '1回だけ鳴らします（GATE・TOGGLE のパッドも繰り返しません）。OBS ACTION は動かしません',
             '連打の対策：同じパッドは鳴ったあと数秒、同じ人のコメントは数秒あけます（秒数は変えられます）',
             'つなぐ前に書かれたコメントでは鳴りません',
@@ -9785,7 +9792,7 @@ registerProcessor('livepad-rec', LivepadRec);
             <div class="pad-badges flex items-center gap-1">
               ${!isEmpty ? `<span class="pad-mode-badge${pad.mode === '1-SHOT' ? ' is-default' : ''} whitespace-nowrap px-1.5 py-0.5 rounded text-[11px] font-mono-num font-bold border ${modeBadgeColor}">${pad.mode}</span>` : ''}
               ${sourceBadgeHtml}
-              ${pad.commentTrigger && !isEmpty ? '<span class="pad-yt-tag" title="YouTubeのコメントで鳴る">CHAT</span>' : ''}
+              ${pad.commentTrigger && !isEmpty ? '<span class="pad-yt-tag" title="コメントで鳴る（YouTube・Twitch）">CHAT</span>' : ''}
               ${padHasObs(pad) ? `<span class="pad-obs-tag" title="OBS ACTION：${escapeHtml(pad.obs.type === 'scene' ? `シーン「${pad.obs.scene}」へ` : `ソース「${pad.obs.source}」`)}">OBS</span>` : ''}
             </div>
             ${
@@ -10471,15 +10478,54 @@ registerProcessor('livepad-rec', LivepadRec);
       return String(text || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
     }
 
-    /** コメントと同じ名前のパッド（「コメントで鳴らす」がオンのもの）。今のタブを先に探す */
+    /** 絵文字・記号だけの言葉（👏 など）を比べる形：全角半角・大文字小文字をそろえ、空白・句読点・肌の色・異体字の印を除く */
+    function ytNormSym(text) {
+      return String(text || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\u{1F3FB}-\u{1F3FF}\uFE0E\uFE0F]/gu, '');
+    }
+
+    /** 同じ文字が3つ以上続くところは3つにそろえる（888 ＝ 8888888） */
+    function ytSqueeze(t) {
+      return t.replace(/(.)\1{2,}/gu, '$1$1$1');
+    }
+
+    /** コメント c（そろえたもの）が、言葉 w（そろえたもの）と同じか、w のくり返し（草草草・拍手拍手）か */
+    function ytWordHit(c, w) {
+      if (!c || !w) return false;
+      const cs = ytSqueeze(c);
+      const ws = ytSqueeze(w);
+      if (cs === ws) return true;
+      return new RegExp(`^(?:${ws.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})+$`, 'u').test(cs);
+    }
+
+    /** パッドの名前（完全一致）と「反応する言葉」（, 、 ， で区切る）。
+        " " “ ” ＂ 「 」 『 』 でくくった言葉は完全一致、くくらない言葉は「含まれていれば鳴る」 */
+    function ytPadWords(pad) {
+      const list = [{ word: String(pad.name || '').trim(), exact: true }];
+      String(pad.commentWords || '').split(/[,、，]/).forEach((raw) => {
+        const t = raw.trim();
+        const q = /^["“”＂「『](.*)["“”＂」』]$/u.exec(t);
+        if (q) { if (q[1].trim()) list.push({ word: q[1].trim(), exact: true }); }
+        else if (t) list.push({ word: t, exact: false });
+      });
+      return list.filter(w => w.word);
+    }
+
+    /** コメントに合うパッド（「コメントで鳴らす」がオンのもの）。今のタブを先に探す */
     function ytFindPad(text) {
       const c = ytNorm(text);
-      if (!c) return null;
       const c2 = c.replace(/w+$/, '');   // 「拍手ｗｗ」の w は笑いなので外しても比べる
+      const cSym = ytNormSym(text);
+      if (!c && !cSym) return null;
       const hit = (pad) => {
         if (!pad.commentTrigger || pad.sourceType === 'empty') return false;
-        const n = ytNorm(pad.name);
-        return !!n && (n === c || n === c2);
+        return ytPadWords(pad).some(({ word, exact }) => {
+          const w = ytNorm(word);
+          if (w) return exact ? (ytWordHit(c, w) || ytWordHit(c2, w)) : c.includes(w);
+          // 絵文字・記号だけの言葉は、絵文字を残した形で比べる
+          const ws = ytNormSym(word);
+          if (!ws) return false;
+          return exact ? ytWordHit(cSym, ws) : cSym.includes(ws);
+        });
       };
       const cur = state.banks[state.activeBankIndex];
       return (cur && cur.pads.find(hit)) || state.banks.flatMap(b => b.pads).find(hit) || null;
@@ -11626,6 +11672,7 @@ registerProcessor('livepad-rec', LivepadRec);
       renderEditObs();
       if (state.editDraft.obs.type !== 'none') obsFillSourceList(state.editDraft.obs.scene);
       $('editYtComment').checked = !!pad.commentTrigger;
+      $('editCommentWords').value = pad.commentWords || '';
 
       updateEditModalUI();
       const backdrop = document.getElementById('editModalBackdrop');
@@ -13651,9 +13698,12 @@ registerProcessor('livepad-rec', LivepadRec);
         // OBS ACTION（なしなら持たない）
         if (d.obs && d.obs.type !== 'none') pad.obs = { type: d.obs.type, scene: d.obs.scene || '', source: d.obs.source || '', sec: d.obs.sec || 3 };
         else delete pad.obs;
-        // YouTubeのコメントで鳴らす（オフなら持たない）
+        // コメントで鳴らす（オフなら持たない）。反応する言葉は書いたまま持つ（空なら持たない）
         if ($('editYtComment').checked) pad.commentTrigger = true;
         else delete pad.commentTrigger;
+        const words = $('editCommentWords').value.trim();
+        if (words) pad.commentWords = words;
+        else delete pad.commentWords;
         const rawName = document.getElementById('editPadName').value.trim();
         pad.name = rawName || (pad.sourceType === 'empty' ? '空きパッド' : 'サウンド');
 
