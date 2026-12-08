@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIVEPAD 返し0 試作</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0e14; color: #cbd5e1; font: 14px/1.7 system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 20px; color: #f1f5f9; margin: 0 0 6px; }
+  .lead { color: #94a3b8; margin: 0 0 20px; }
+  .card { background: #131823; border: 1px solid #262d3b; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  h2 { font-size: 15px; color: #e2e8f0; margin: 0 0 10px; }
+  label { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+  label > span:first-child { min-width: 120px; color: #94a3b8; }
+  input[type=text], input[type=password] { flex: 1; min-width: 0; background: #0b0e14; border: 1px solid #30384b; border-radius: 8px; color: #e2e8f0; padding: 8px 10px; font: inherit; }
+  input[type=range] { flex: 1; }
+  button { background: #1e293b; color: #e2e8f0; border: 1px solid #3b475e; border-radius: 8px; padding: 8px 14px; font: 700 14px/1 inherit; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: #67e8f9; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.on { background: #0e7490; border-color: #22d3ee; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .st { font-weight: 700; }
+  .st.ok { color: #4ade80; } .st.wait { color: #fbbf24; } .st.ng { color: #f87171; }
+  .meter { position: relative; flex: 1; height: 12px; border-radius: 6px; background: #0b0e14; border: 1px solid #262d3b; overflow: hidden; }
+  .meter > i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #22c55e, #84cc16 70%, #f59e0b); transition: width .12s linear; }
+  .num { font: 700 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: #e2e8f0; min-width: 72px; text-align: right; }
+  .hint { color: #8a96a8; font-size: 13px; margin: 8px 0 0; }
+  pre { white-space: pre-wrap; font: 12px/1.6 ui-monospace, Consolas, monospace; color: #64748b; background: #0b0e14; border: 1px solid #1c2230; border-radius: 8px; padding: 10px; max-height: 200px; overflow: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>返しを 0 にする試作</h1>
+  <p class="lead">このページの音を、OBS の中に置いた「受け取り用ページ」へ直接届けます。あなたのスピーカーに出す音（返し）は 0 まで下げても、OBS に届く音は変わりません。LIVEPAD 本体にはまだ入っていません。</p>
+
+  <section class="card">
+    <h2>1. OBS につなぐ</h2>
+    <label><span>アドレス</span><input id="url" type="text" value="ws://127.0.0.1:4455" spellcheck="false"></label>
+    <label><span>パスワード</span><input id="pw" type="password" placeholder="OBS の WebSocket サーバーのパスワード" autocomplete="off"></label>
+    <div class="row"><button id="btnConnect">つなぐ</button><span id="obsSt" class="st">つないでいません</span></div>
+  </section>
+
+  <section class="card">
+    <h2>2. 受け取り用ページを OBS に置く</h2>
+    <p class="hint" style="margin-top:0">今のシーンに、ブラウザソース「LIVEPAD 受け取りテスト」を置きます（「OBSで音声を制御する」をオンにして置きます）。</p>
+    <div class="row"><button id="btnPlace" disabled>OBS に置く</button><span id="placeSt" class="st"></span></div>
+    <div class="row" style="margin-top:10px">受け取り用ページ：<span id="rxSt" class="st wait">まだつながっていません</span></div>
+  </section>
+
+  <section class="card">
+    <h2>3. 音を出して確かめる</h2>
+    <div class="row"><button id="btnLoop">テスト音を流す</button><button id="btnPon">ポン（遅れを測る）</button></div>
+    <label><span>自分に聞こえる音</span><input id="mon" type="range" min="0" max="100" value="100"><span id="monVal" class="num">100%</span></label>
+    <label><span>送っている音</span><span class="meter"><i id="txBar"></i></span><span id="txDb" class="num">—</span></label>
+    <label><span>OBS に届いた音</span><span class="meter"><i id="rxBar"></i></span><span id="rxDb" class="num">—</span></label>
+    <label><span>遅れ</span><span id="lat" class="num" style="text-align:left">—</span></label>
+    <p class="hint">OBS の音声ミキサーに「LIVEPAD 受け取りテスト」が出て、メーターが動けば成功です。「自分に聞こえる音」を 0 にしても、OBS のメーターが同じように動くか見てください。</p>
+  </section>
+
+  <section class="card">
+    <h2>つながらないとき</h2>
+    <button id="btnMic">マイクを許可して、もう一度つなぐ</button>
+    <p class="hint">同じ PC の中でつなぐとき、ブラウザが自分の場所を隠すことがあります。マイクを許可すると隠さなくなります（録音はしません）。</p>
+  </section>
+
+  <pre id="log"></pre>
+</main>
+
+<script src="rtc-common.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ME = 'tx-' + Math.random().toString(36).slice(2, 8);
+const SOURCE = 'LIVEPAD 受け取りテスト';
+let link = null, pc = null, peer = null;
+let ctx = null, out = null, monGain = null, dest = null, txAnalyser = null, txBuf = null;
+let loopOn = false, loopTimer = 0, nextBeat = 0, beatN = 0;
+
+function log(s) {
+  const el = $('log');
+  el.textContent = `${new Date().toLocaleTimeString('ja-JP')}  ${s}\n${el.textContent}`.slice(0, 6000);
+}
+function setSt(id, text, cls) { const el = $(id); el.textContent = text; el.className = 'st' + (cls ? ' ' + cls : ''); }
+
+// ---------- 音（すべて out に集まる。out → 返し（monGain → スピーカー）と、out → OBS へ送る道） ----------
+function audio() {
+  if (ctx) { ctx.resume(); return; }
+  ctx = new AudioContext({ latencyHint: 'interactive' });
+  out = ctx.createGain();
+  monGain = ctx.createGain();
+  monGain.gain.value = Number($('mon').value) / 100;
+  out.connect(monGain);
+  monGain.connect(ctx.destination);
+  dest = ctx.createMediaStreamDestination();
+  dest.channelCount = 2;
+  out.connect(dest);
+  txAnalyser = ctx.createAnalyser();
+  txAnalyser.fftSize = 1024;
+  txBuf = new Float32Array(txAnalyser.fftSize);
+  out.connect(txAnalyser);
+}
+
+function tone(t, freq, dur, gain, pan, type = 'sine') {
+  const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(gain, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  p.pan.value = pan;
+  o.connect(g); g.connect(p); p.connect(out);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function kick(t) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.3);
+}
+// テスト音：120BPM。キックと、左右に振れる音の並び（ステレオで届いているか分かるように）
+const NOTES = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 698.46];
+function scheduleLoop() {
+  while (nextBeat < ctx.currentTime + 0.15) {
+    if (beatN % 2 === 0) kick(nextBeat);
+    tone(nextBeat, NOTES[beatN % NOTES.length], 0.22, 0.22, beatN % 2 ? 0.8 : -0.8, 'triangle');
+    nextBeat += 0.25;
+    beatN++;
+  }
+}
+$('btnLoop').onclick = () => {
+  audio();
+  loopOn = !loopOn;
+  $('btnLoop').classList.toggle('on', loopOn);
+  $('btnLoop').textContent = loopOn ? 'テスト音を止める' : 'テスト音を流す';
+  clearInterval(loopTimer);
+  if (loopOn) { nextBeat = ctx.currentTime + 0.05; beatN = 0; loopTimer = setInterval(scheduleLoop, 25); }
+};
+$('btnPon').onclick = () => {
+  audio();
+  const startAt = ctx.currentTime + 0.05;
+  tone(startAt, 1318.5, 0.6, 0.6, 0, 'sine');
+  if (loopOn) { $('lat').textContent = 'テスト音を止めると、遅れを測れます'; return; }
+  if (peer) link.signal({ type: 'pon', to: peer, t0: Date.now() + (startAt - ctx.currentTime) * 1000 });
+};
+$('mon').oninput = () => {
+  const v = Number($('mon').value);
+  $('monVal').textContent = v === 0 ? '0（無音）' : `${v}%`;
+  if (monGain) monGain.gain.setTargetAtTime(v / 100, ctx.currentTime, 0.02);
+};
+
+// ---------- OBS ----------
+$('btnConnect').onclick = () => {
+  if (link) link.close();
+  link = new ObsLink({
+    url: $('url').value.trim(), password: $('pw').value, me: ME,
+    onStatus: (s, msg) => {
+      setSt('obsSt', msg, s === 'connected' ? 'ok' : s === 'connecting' ? 'wait' : 'ng');
+      $('btnPlace').disabled = s !== 'connected';
+      if (s === 'connected') { log('OBSにつながりました。受け取り用ページを探します'); link.signal({ type: 'who' }); }
+    },
+    onSignal
+  });
+  link.open();
+};
+
+$('btnPlace').onclick = async () => {
+  const rx = new URL('receiver.html', location.href);
+  rx.hash = new URLSearchParams({ ws: $('url').value.trim(), pw: $('pw').value }).toString();
+  const inputSettings = { url: rx.toString(), width: 460, height: 60, reroute_audio: true, shutdown: false, restart_when_active: false };
+  try {
+    const cur = await link.request('GetCurrentProgramScene');
+    const scene = cur.currentProgramSceneName || cur.sceneName;
+    try {
+      await link.request('CreateInput', { sceneName: scene, inputName: SOURCE, inputKind: 'browser_source', inputSettings, sceneItemEnabled: true });
+      setSt('placeSt', `「${scene}」に置きました`, 'ok');
+    } catch (err) {
+      if (err.code !== 601) throw err;
+      await link.request('SetInputSettings', { inputName: SOURCE, inputSettings, overlay: true });
+      await link.request('PressInputPropertiesButton', { inputName: SOURCE, propertyName: 'refreshnocache' }).catch(() => {});
+      setSt('placeSt', 'もう置いてあったので、読み込み直しました', 'ok');
+    }
+    log(`ブラウザソース「${SOURCE}」を置きました`);
+  } catch (err) {
+    setSt('placeSt', `置けませんでした：${err.message}`, 'ng');
+  }
+};
+
+$('btnMic').onclick = async () => {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    s.getTracks().forEach(t => t.stop());
+    log('マイクを許可しました（録音はしていません）。もう一度つなぎます');
+    if (link && link.ready) link.signal({ type: 'who' });
+  } catch (err) {
+    log(`マイクの許可がもらえませんでした：${err.message}`);
+  }
+};
+
+// ---------- 合図 ----------
+async function onSignal(m) {
+  if (m.type === 'hello') { peer = m.from; log('受け取り用ページが見つかりました。音を送る準備をします'); call(); return; }
+  if (m.to !== ME) return;
+  if (m.type === 'answer' && pc) {
+    await pc.setRemoteDescription({ type: 'answer', sdp: rtcTuneOpus(m.sdp) });
+    log('受け取り用ページが答えました');
+  } else if (m.type === 'status') {
+    const lv = typeof m.level === 'number' ? m.level : -90;
+    $('rxBar').style.width = `${Math.max(0, Math.min(100, (lv + 60) / 60 * 100))}%`;
+    $('rxDb').textContent = lv > -89 ? `${lv.toFixed(0)} dB` : '無音';
+    if (typeof m.jitterMs === 'number' && !$('lat').dataset.pong) $('lat').textContent = `受け取り側の待ち 約 ${m.jitterMs} ms`;
+  } else if (m.type === 'pong') {
+    const ms = Math.round(m.t1 - m.t0);
+    $('lat').dataset.pong = '1';
+    $('lat').textContent = `約 ${ms} ms（ポンが OBS に届くまで）`;
+    log(`ポンが届くまで 約 ${ms} ms`);
+  }
+}
+
+async function call() {
+  audio();
+  if (pc) { try { pc.close(); } catch (err) { /* もう閉じている */ } }
+  pc = new RTCPeerConnection({ iceServers: [] });
+  const mine = pc;
+  const track = dest.stream.getAudioTracks()[0];
+  const sender = pc.addTrack(track, dest.stream);
+  pc.onconnectionstatechange = () => {
+    if (mine !== pc) return;
+    const s = pc.connectionState;
+    if (s === 'connected') { setSt('rxSt', 'つながりました（音を送っています）', 'ok'); log('つながりました'); }
+    else if (s === 'connecting' || s === 'new') setSt('rxSt', 'つないでいます…', 'wait');
+    else if (s === 'failed') { setSt('rxSt', 'つながりませんでした。下の「つながらないとき」を試してください', 'ng'); log('つながりませんでした'); }
+    else setSt('rxSt', '切れました', 'wait');
+  };
+  const offer = await pc.createOffer();
+  offer.sdp = rtcTuneOpus(offer.sdp);   // ステレオ・高音質で送ると伝える
+  await pc.setLocalDescription(offer);
+  await rtcWaitIce(pc);
+  if (mine !== pc) return;
+  try {
+    const p = sender.getParameters();
+    if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    p.encodings[0].maxBitrate = 510000;
+    await sender.setParameters(p);
+  } catch (err) { /* そのまま */ }
+  link.signal({ type: 'offer', to: peer, sdp: pc.localDescription.sdp });
+}
+
+// 送っている音のメーター
+setInterval(() => {
+  if (!txAnalyser) return;
+  const lv = rtcLevelDb(txAnalyser, txBuf);
+  $('txBar').style.width = `${Math.max(0, Math.min(100, (lv + 60) / 60 * 100))}%`;
+  $('txDb').textContent = lv > -89 ? `${lv.toFixed(0)} dB` : '無音';
+}, 100);
+</script>
+</body>
+</html>

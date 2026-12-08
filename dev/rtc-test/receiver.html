@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>LIVEPAD 受け取りテスト</title>
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { font: 700 15px/1.4 system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif; color: #e2e8f0; }
+  .box { display: inline-flex; align-items: center; gap: 10px; margin: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(10, 13, 20, .82); border: 1px solid rgba(148, 163, 184, .3); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; }
+  .dot.on { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+  .dot.wait { background: #f59e0b; }
+  .lv { font: 700 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: #94a3b8; min-width: 64px; }
+</style>
+</head>
+<body>
+<!-- OBS のブラウザソース（「OBSで音声を制御する」オン）で開く。送る側から届いた音を、OBS の中だけに流す -->
+<div class="box"><span id="dot" class="dot"></span><span>LIVEPAD 受け取りテスト：<span id="st">準備中</span></span><span id="lv" class="lv"></span></div>
+<audio id="player" autoplay></audio>
+<script src="rtc-common.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ME = 'rx-' + Math.random().toString(36).slice(2, 8);
+const q = new URLSearchParams(location.hash.slice(1));
+let pc = null, from = null, actx = null, analyser = null, abuf = null, statsTimer = 0;
+let ponArmed = 0;   // 送る側の「ポン」を待っている間、音が来た時刻を返す
+
+function show(text, cls) {
+  $('st').textContent = text;
+  $('dot').className = 'dot' + (cls ? ' ' + cls : '');
+}
+
+const link = new ObsLink({
+  url: q.get('ws') || 'ws://127.0.0.1:4455',
+  password: q.get('pw') || '',
+  me: ME,
+  onStatus: (s, msg) => {
+    if (s === 'connected') { show('送る側を待っています', 'wait'); link.signal({ type: 'hello' }); }
+    else if (s === 'auth') show(msg);
+    else if (s === 'closed' || s === 'error') { show('OBSにつなぎ直しています'); setTimeout(() => link.open(), 3000); }
+  },
+  onSignal: onSignal
+});
+link.open();
+
+async function onSignal(m) {
+  if (m.type === 'who') { link.signal({ type: 'hello' }); return; }
+  if (m.to && m.to !== ME) return;
+  if (m.type === 'offer') answer(m);
+  else if (m.type === 'pon') { ponArmed = m.t0; }
+}
+
+async function answer(m) {
+  if (pc) { try { pc.close(); } catch (err) { /* もう閉じている */ } }
+  from = m.from;
+  pc = new RTCPeerConnection({ iceServers: [] });
+  const mine = pc;
+  pc.ontrack = (e) => {
+    try { e.receiver.jitterBufferTarget = 0; } catch (err) { /* 使えないブラウザ */ }   // できるだけ待たずに鳴らす
+    const stream = e.streams[0] || new MediaStream([e.track]);
+    $('player').srcObject = stream;
+    $('player').play().catch(() => {});
+    // 届いた音の大きさを測る（送る側に返す）
+    if (!actx) actx = new AudioContext();
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 1024;
+    abuf = new Float32Array(analyser.fftSize);
+    actx.createMediaStreamSource(stream).connect(analyser);
+    actx.resume();
+  };
+  pc.onconnectionstatechange = () => {
+    if (mine !== pc) return;
+    const s = pc.connectionState;
+    if (s === 'connected') show('受け取り中', 'on');
+    else if (s === 'failed') show('つながりませんでした', '');
+    else if (s === 'disconnected' || s === 'closed') show('送る側を待っています', 'wait');
+  };
+  await pc.setRemoteDescription({ type: 'offer', sdp: rtcTuneOpus(m.sdp) });
+  const ans = await pc.createAnswer();
+  ans.sdp = rtcTuneOpus(ans.sdp);   // こちらもステレオで受け取ると伝える（書かないと受け取り側で1つにまとめられる）
+  await pc.setLocalDescription(ans);
+  await rtcWaitIce(pc);
+  if (mine !== pc) return;
+  link.signal({ type: 'answer', to: from, sdp: pc.localDescription.sdp });
+  startStats();
+}
+
+/** 4回/秒：届いている音の大きさと、受け取り側の待ち時間を送る側へ */
+function startStats() {
+  clearInterval(statsTimer);
+  let lastDelay = 0, lastCount = 0;
+  statsTimer = setInterval(async () => {
+    if (!pc) return;
+    const level = analyser ? rtcLevelDb(analyser, abuf) : -90;
+    $('lv').textContent = level > -89 ? `${level.toFixed(0)} dB` : '';
+    let jitterMs = null;
+    try {
+      const stats = await pc.getStats();
+      stats.forEach((r) => {
+        if (r.type === 'inbound-rtp' && r.kind === 'audio' && r.jitterBufferEmittedCount) {
+          const dd = r.jitterBufferDelay - lastDelay, dc = r.jitterBufferEmittedCount - lastCount;
+          if (dc > 0) jitterMs = Math.round((dd / dc) * 1000);
+          lastDelay = r.jitterBufferDelay; lastCount = r.jitterBufferEmittedCount;
+        }
+      });
+    } catch (err) { /* 測れなければ出さない */ }
+    link.signal({ type: 'status', to: from, level, jitterMs, state: pc.connectionState });
+  }, 250);
+}
+
+// 「ポン」の音が届いた時刻を細かく見る（同じPCなので時計は共通）
+setInterval(() => {
+  if (!ponArmed || !analyser) return;
+  if (Date.now() - ponArmed > 3000) { ponArmed = 0; return; }
+  if (rtcLevelDb(analyser, abuf) > -40) {
+    link.signal({ type: 'pong', to: from, t0: ponArmed, t1: Date.now() });
+    ponArmed = 0;
+  }
+}, 4);
+</script>
+</body>
+</html>
