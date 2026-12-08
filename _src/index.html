@@ -588,7 +588,25 @@
     .vfader.is-monitor { --fc: 167 139 250; }
     .vfader.is-monitor.is-off { opacity: .35; pointer-events: none; }
     #monitorValue.is-off { color: rgb(var(--n-64748b)); }
-    #monitorValue.is-limited { color: #fbbf24; }
+    /* MON の点：灰＝使えない、緑＝直送がつながっている（明るい＝音が届いている）、赤＝直送が切れている */
+    .mon-dot { display: inline-block; width: 7px; height: 7px; margin-left: 4px; border-radius: 50%; background: rgb(var(--n-475569)); vertical-align: 1px; }
+    .mon-dot.is-ok { background: #15803d; }
+    .mon-dot.is-sound { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .mon-dot.is-bad { background: #ef4444; box-shadow: 0 0 6px #ef4444; animation: mon-blink 1s steps(2, start) infinite; }
+    @keyframes mon-blink { to { visibility: hidden; } }
+    @media (prefers-reduced-motion: reduce) { .mon-dot.is-bad { animation: none; } }
+    /* 返す音（BGM・SE）：MON と L R の下 */
+    .mixer-mon-route { grid-row: 4; grid-column: 4 / span 2; display: flex; gap: 4px; width: 100%; max-width: 96px; justify-self: center; }
+    .mixer-mon-route button {
+      flex: 1 1 0; min-width: 0; height: 22px; border-radius: 6px;
+      font: 800 11px/1 'Inter', sans-serif; letter-spacing: .02em;
+      color: rgb(var(--n-64748b)); background: rgb(var(--n-0f1218)); border: 1px solid rgb(var(--n-30384b));
+      text-decoration: line-through;
+    }
+    .mixer-mon-route button.is-on { color: rgb(var(--n-e2e8f0)); background: rgba(139, 92, 246, .22); border-color: rgba(167, 139, 250, .7); text-decoration: none; }
+    .mixer-mon-route button:disabled { opacity: .4; cursor: default; }
+    @media (pointer: coarse) { .mixer-mon-route button { height: 26px; } }
+    .obs-pill.is-direct-bad .obs-pill-dot { background: #ef4444 !important; box-shadow: 0 0 8px #ef4444 !important; }
     .vfader.is-emerald { --fc: 52 211 153; }
     .vfader.is-emerald .vfader-thumb {
       background: linear-gradient(180deg, #6ee7b7 0%, #059669 100%);
@@ -2359,7 +2377,7 @@
                 <span class="strip-label">SE</span>
                 <span class="strip-label text-accent-300">BGM</span>
                 <span class="strip-label text-emerald-300">MASTER</span>
-                <span class="strip-label obs-only text-violet-300" title="返し（MONITOR）：自分に聞こえる音量">MON</span>
+                <span class="strip-label obs-only text-violet-300" title="返し（MON）：自分に聞こえる音の大きさ">MON<i id="monDot" class="mon-dot"></i></span>
                 <span class="strip-label">L&nbsp;R</span>
 
                 <div id="faderSe" class="vfader" aria-label="SE全体の音量"></div>
@@ -2380,6 +2398,11 @@
                 <!-- 左右（PAN）：SE・BGM の % の下。真ん中でカチッと止まり、ダブルタップで真ん中に戻る -->
                 <div id="panSe" class="mixer-pan" style="grid-column: 1" aria-label="SEの左右（PAN）"></div>
                 <div id="panBgm" class="mixer-pan" style="grid-column: 2" aria-label="BGMの左右（PAN）"></div>
+                <!-- 返す音：MON の下。自分に BGM・SE を返すか（直送がつながっているときだけ。配信の音は変わらない） -->
+                <div id="monRoute" class="mixer-mon-route obs-only" role="group" aria-label="自分に返す音">
+                  <button type="button" data-mon="bgm" aria-pressed="true">BGM</button>
+                  <button type="button" data-mon="se" aria-pressed="true">SE</button>
+                </div>
               </div>
 
               <!-- DUCK と PANIC STOP：フェーダーの下に横並び（左 DUCK・右 PANIC STOP） -->
@@ -2742,11 +2765,17 @@
             <p id="obsMessage" class="text-[11px] leading-relaxed text-slate-500"></p>
           </div>
 
-          <div class="set-card obs-sub win-only">
+          <div class="set-card obs-sub">
             <div class="font-bold text-slate-200">LIVEPAD DECK の音</div>
-            <div><button id="btnObsAudioSource" type="button" class="obs-btn" title="このブラウザの音（LIVEPAD DECKの音）だけを取り込む音声ソースを、OBSの全部のシーンに追加します">ブラウザの音をOBSに追加</button></div>
-            <p class="text-[11px] text-slate-500 leading-relaxed">このブラウザの音だけを、OBSの音声ソース「LIVEPAD DECK Audio」として全部のシーンに入れます。OBSの「デスクトップ音声」はミュートしてください（二重に入るため）</p>
+            <div><button id="btnObsAudioSource" type="button" class="obs-btn" title="LIVEPAD DECK の音を OBS に直接届けるブラウザソース「LIVEPAD DECK Audio」を、OBSの全部のシーンに置きます">OBS に音声ソースを置く</button></div>
+            <p id="obsDirectStatus" class="text-[11px] leading-relaxed hidden"></p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">OBS の全部のシーンに、ブラウザソース「LIVEPAD DECK Audio」を置きます。LIVEPAD DECK の音はここから直接 OBS に届くので、MIXER の MON（自分に聞こえる音）を OFF にしても、BGM を返さなくても、配信の音は変わりません。OBSの「デスクトップ音声」はミュートしてください（二重に入るため）</p>
             <p id="obsAudioNote" class="text-[11px] leading-relaxed text-amber-200 hidden"></p>
+            <details class="win-only text-[11px] text-slate-400 leading-relaxed">
+              <summary class="cursor-pointer text-slate-300">うまくいかないとき</summary>
+              <p class="mt-1.5">直送がつながらないときは、このブラウザの音をそのまま取り込む方法（アプリケーション音声キャプチャ、Windows の OBS 28 以降）でも入れられます。この方法では MIXER の MON と「返す音」は使えません</p>
+              <div class="mt-1.5"><button id="btnObsLegacyAudio" type="button" class="obs-btn">アプリ音声で入れる</button></div>
+            </details>
           </div>
 
           <div class="set-card obs-sub">
@@ -3356,9 +3385,6 @@
       };
     }
 
-    /** 返し（MONITOR）で下げられるいちばん下：OBSの音量は +26dB までしか上げられないので */
-    const MONITOR_MIN_DB = -26;
-
     function createDefaultObs() {
       return {
         enabled: false,
@@ -3367,7 +3393,9 @@
         nowPlaying: { enabled: true, inputName: 'LIVEPAD Now Playing', format: '♪ {title}' },
         voiceDuck: { enabled: false, inputName: '', thresholdDb: -35, amount: 0.35 },
         stream: { onStart: 'none', onStop: 'none' },  // onStart：none / resume / folder:<id>、onStop：none / fade
-        monitor: { db: 0, applied: 0 }   // 返し：db＝下げたい量（0〜-26dB）、applied＝今OBSの「LIVEPAD DECK Audio」を上げている量（dB）
+        // 返し（自分に聞こえる音）：level＝大きさ（0〜1、0＝OFF）、bgm・se＝返す音。applied＝前の仕組みで OBS 側を上げていた量（戻したら 0）
+        monitor: { level: 1, bgm: true, se: true, applied: 0 },
+        audioMode: 'direct'   // OBS に音を入れる方法：direct＝直送（ブラウザソース）／legacy＝アプリケーション音声キャプチャ（うまくいかないとき用）
       };
     }
 
@@ -3397,10 +3425,14 @@
           onStart: typeof st.onStart === 'string' ? st.onStart : 'none',
           onStop: st.onStop === 'fade' ? 'fade' : 'none'
         },
-        monitor: {
-          db: num((x.monitor || {}).db, MONITOR_MIN_DB, 0, 0),
-          applied: num((x.monitor || {}).applied, 0, -MONITOR_MIN_DB, 0)
-        }
+        monitor: (() => {
+          const m = x.monitor || {};
+          // 前の仕組みの「下げたい量（dB）」は、同じくらいの大きさにして引き継ぐ
+          const level = typeof m.level === 'number' ? num(m.level, 0, 1, 1)
+            : typeof m.db === 'number' ? Math.round(Math.pow(10, Math.max(-26, Math.min(0, m.db)) / 20) * 100) / 100 : 1;
+          return { level, bgm: m.bgm !== false, se: m.se !== false, applied: num(m.applied, 0, 26, 0) };
+        })(),
+        audioMode: x.audioMode === 'legacy' ? 'legacy' : 'direct'
       };
     }
 
@@ -5902,11 +5934,14 @@ registerProcessor('livepad-rec', LivepadRec);
             '右上の <b>OBS</b> ボタンに緑の点が付けばつながっています（配信中は OBS LIVE）。OBSを閉じると自動で切れ、OBSを開くと5秒ほどで自動でつなぎ直します',
             'パスワードはこの端末の中にだけ保存し、Googleドライブには同期しません'
           ] },
-          { name: 'ブラウザの音をOBSに入れる', text: [
-            'LIVEPAD DECK の音は、そのままだとPCのスピーカーから鳴っているだけです。OBSの<b>「デスクトップ音声」</b>がオンなら配信にも入りますが、PCのほかの音（通知音やほかのアプリ）も一緒に入ります',
-            '<b>「ブラウザの音をOBSに追加」</b>を押すと、このブラウザの音だけを取り込む音声ソース「LIVEPAD DECK Audio」（OBSのアプリケーション音声キャプチャ）を、OBSの全部のシーンに追加します。Windows の OBS 28 以降で使えます（Macではこのボタンは出ません）',
-            'このときOBSの「デスクトップ音声」もオンだと、同じ音が二重に入ります。OBSの音声ミキサーで「デスクトップ音声」をミュートしてください',
-            'このブラウザで YouTube など別のタブの音を鳴らすと、それも入ります。LIVEPAD DECK 専用のブラウザ（例：Edge）にしておくと安心です'
+          { name: 'LIVEPAD DECK の音を OBS に入れる', text: [
+            '<b>「OBS に音声ソースを置く」</b>を押すと、OBSの全部のシーンにブラウザソース「LIVEPAD DECK Audio」を置きます。LIVEPAD DECK の音（MASTER の後）は、ここへ直接届きます（直送）。Windows でも Mac でも使えます',
+            '直送は、自分に聞こえる音（スピーカー・ヘッドホン）とは別の道です。MIXER の <b>MON</b> を OFF にしても、<b>返す音</b>で BGM を外しても、配信の音は変わりません',
+            'OBSの<b>「デスクトップ音声」</b>はミュートしてください。オンだと、自分に聞こえている音も一緒に入って、二重になります',
+            '配信の音は 0.05〜0.1 秒ほど遅れて届きます。マイクの声とのずれが気になるときは、OBS の音声ミキサーでマイクの「詳細プロパティ」→「同期オフセット」を 60ms くらいにすると揃います',
+            '直送が切れると、右上の OBS ボタンと MIXER の MON の点が<b>赤く</b>なり、画面の下にもお知らせが出ます。自動でつなぎ直します',
+            '受け取り用のページには、OBS の WebSocket の接続先とパスワードが入ります（OBS の中に保存されるだけで、外には出ません）。パスワードを変えたときは、OBS につなぎ直すと自動で直します',
+            '直送がつながらないときは、「うまくいかないとき」の<b>「アプリ音声で入れる」</b>で、このブラウザの音をそのまま取り込む方法（Windows）に切り替えられます。この方法では MON と返す音は使えません'
           ] },
           { name: '曲名を出す', text: [
             '「<b>OBSにソースを追加</b>」を押すと、OBSで今映しているシーンに「LIVEPAD Now Playing」というテキストソースが追加されます。場所・大きさ・文字の色はOBSで自由に変えてください',
@@ -6014,7 +6049,7 @@ registerProcessor('livepad-rec', LivepadRec);
             '左右2つのスピーカーやイヤホンで聞いたときに分かる効果です'
           ] },
           { name: 'SIGNAL FLOW', fig: 'flow', text: '音はこの順に流れます。DUCK（AUTO DUCKINGとDUCKボタン）・EQ・PITCH DECK（TEMPO・KEY）はBGMだけにかかります。FX PADは、FXごとに BGM・ALL・SE のどれにかけるかを選べます。' },
-          { name: 'MON：返し（PC・OBS連携）', text: '自分のヘッドホンやスピーカーに聞こえる LIVEPAD の音だけを下げます。下げたぶん OBS の「LIVEPAD DECK Audio」を同じだけ上げるので、<b>配信の音量は変わりません</b>。OBSにつないで「LIVEPAD DECK Audio」があるときに使えます（−26dBまで）。ダブルクリックで 0dB に戻ります。' },
+          { name: 'MON：返し（PC・OBS連携）', text: '自分のヘッドホンやスピーカーに聞こえる LIVEPAD の音の大きさです。一番下で <b>OFF</b>（何も聞こえない）。下の <b>BGM</b>・<b>SE</b> で、自分に返す音を選べます（例：BGM は返さず、SE だけ聞く）。どちらも<b>配信の音は変わりません</b>。OBS に音を直送しているとき（OBS連携の画面の「OBS に音声ソースを置く」）だけ効きます。それ以外のときは、配信と同じ音がそのまま聞こえます。MON の横の点は、緑＝直送中（明るいときは音が届いている）、赤＝直送が切れている、です。ダブルクリックで 100% に戻ります。' },
           { name: 'DUCK', fig: 'duck', text: '押している間だけ、BGMを今の音量の80%に下げます（下げ幅は設定の「DUCKボタン」で変えられます）。離すと元に戻ります。' },
           { name: 'PANIC STOP', text: 'SE・BGM・FXの残響まで、全部の音をすぐに止めます。PCでは Esc キーでも押せます。' }
         ]
@@ -7112,6 +7147,17 @@ registerProcessor('livepad-rec', LivepadRec);
     // =========================================================================
     // Web Audio API オーディオエンジン
     // =========================================================================
+    /** MASTER の圧縮（配信用と返し用で同じかけ方にする） */
+    function makeMasterCompressor(ctx) {
+      const c = ctx.createDynamicsCompressor();
+      c.threshold.value = -5;
+      c.knee.value = 12;
+      c.ratio.value = 6;
+      c.attack.value = 0.003;
+      c.release.value = 0.15;
+      return c;
+    }
+
     class LiveAudioEngine {
       constructor() {
         this.ctx = null;
@@ -7137,12 +7183,7 @@ registerProcessor('livepad-rec', LivepadRec);
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           this.ctx = new AudioCtx();
 
-          const compressor = this.ctx.createDynamicsCompressor();
-          compressor.threshold.value = -5;
-          compressor.knee.value = 12;
-          compressor.ratio.value = 6;
-          compressor.attack.value = 0.003;
-          compressor.release.value = 0.15;
+          const compressor = makeMasterCompressor(this.ctx);
 
           this.mainGain = this.ctx.createGain();
           this.mainGain.gain.value = state.masterVolume;
@@ -7186,11 +7227,26 @@ registerProcessor('livepad-rec', LivepadRec);
           this.buildFx();
 
           this.mainGain.connect(compressor);
-          // 返し（MONITOR）：スピーカー・ヘッドホンに出る直前。メーターと録音はこの手前（＝配信と同じ大きさ）
-          this.monitorGain = this.ctx.createGain();
-          this.monitorGain.gain.value = Math.pow(10, -state.obs.monitor.applied / 20);
-          compressor.connect(this.monitorGain);
+          // 配信用：MASTER の後の音を、OBS への直送（WebRTC）に渡す。メーターもこの音（＝配信の音）
+          this.streamDest = this.ctx.createMediaStreamDestination();
+          this.streamDest.channelCount = 2;
+          compressor.connect(this.streamDest);
+          // 返し用（スピーカー・ヘッドホン）：BGM と SE を別々に混ぜ直す（「返す音」）→ MASTER と同じ音量・同じ圧縮 → MON
+          //   直送がつながっていない間は、BGM も SE も返し、MON も 100%（＝配信と同じ音。今まで通り）
+          const mk = (v) => { const g = this.ctx.createGain(); g.gain.value = v; return g; };
+          this.monBgm = mk(1);
+          this.monSe = mk(1);
+          this.monMaster = mk(state.masterVolume);
+          this.monComp = makeMasterCompressor(this.ctx);
+          this.monitorGain = mk(1);
+          this.bgmPanner.connect(this.monBgm);
+          this.sePanner.connect(this.monSe);
+          this.monBgm.connect(this.monMaster);
+          this.monSe.connect(this.monMaster);
+          this.monMaster.connect(this.monComp);
+          this.monComp.connect(this.monitorGain);
           this.monitorGain.connect(this.ctx.destination);
+          applyMonitorRoute();
 
           const splitter = this.ctx.createChannelSplitter(2);
           this.analyserL = this.ctx.createAnalyser();
@@ -7216,15 +7272,19 @@ registerProcessor('livepad-rec', LivepadRec);
         }
       }
 
-      /** 返し：スピーカー・ヘッドホンに出る音だけを db 下げる（0 以下） */
-      setMonitorDb(db) {
+      /** 返し（スピーカー・ヘッドホン）：active のときだけ、返す音（BGM・SE）と大きさを効かせる。それ以外は配信と同じ音 */
+      setMonitorRoute(active, level, bgm, se) {
         if (!this.ctx || !this.monitorGain) return;
-        this.monitorGain.gain.setTargetAtTime(Math.pow(10, Math.min(0, db) / 20), this.ctx.currentTime, 0.03);
+        const t = this.ctx.currentTime;
+        this.monBgm.gain.setTargetAtTime(active && !bgm ? 0 : 1, t, 0.03);
+        this.monSe.gain.setTargetAtTime(active && !se ? 0 : 1, t, 0.03);
+        this.monitorGain.gain.setTargetAtTime(active ? level : 1, t, 0.03);
       }
 
       setMasterVolume(val) {
         if (!this.ctx || !this.mainGain) return;
         this.mainGain.gain.setTargetAtTime(val, this.ctx.currentTime, 0.02);
+        if (this.monMaster) this.monMaster.gain.setTargetAtTime(val, this.ctx.currentTime, 0.02);   // 返しも MASTER に合わせる
       }
 
       setBgmVolume(val) {
@@ -10049,7 +10109,7 @@ registerProcessor('livepad-rec', LivepadRec);
     //   C：パッドを押すとシーンを切り替える／ソースを表示する
     //   D：配信の開始・終了に合わせてBGMを再生・停止
     // =========================================================================
-    const OBS_EV = { Scenes: 1 << 2, Inputs: 1 << 3, Outputs: 1 << 6, SceneItems: 1 << 7, InputVolumeMeters: 1 << 16 };
+    const OBS_EV = { General: 1 << 0, Scenes: 1 << 2, Inputs: 1 << 3, Outputs: 1 << 6, SceneItems: 1 << 7, InputVolumeMeters: 1 << 16 };
     const obs = {
       ws: null,
       status: 'off',        // off / connecting / connected / error / auth
@@ -10075,7 +10135,7 @@ registerProcessor('livepad-rec', LivepadRec);
     }
 
     function obsEventMask() {
-      let m = OBS_EV.Scenes | OBS_EV.Inputs | OBS_EV.Outputs | OBS_EV.SceneItems;
+      let m = OBS_EV.General | OBS_EV.Scenes | OBS_EV.Inputs | OBS_EV.Outputs | OBS_EV.SceneItems;   // General：直送の合図（CustomEvent）
       if (state.obs.voiceDuck.enabled) m |= OBS_EV.InputVolumeMeters;   // 音量の知らせは多いので、使うときだけ受け取る
       return m;
     }
@@ -10173,9 +10233,7 @@ registerProcessor('livepad-rec', LivepadRec);
       obsFailPending();
       obsVoiceRelease(true);
       obs.lastNowPlaying = null;
-      monitor.available = false;
-      monitor.lastSet = null;
-      renderMonitor();
+      renderMonitor();   // 直送の音は OBS 連携が切れても流れ続ける（WebRTC）。見張りが様子を見る
     }
 
     function obsFailPending() {
@@ -10208,7 +10266,9 @@ registerProcessor('livepad-rec', LivepadRec);
 
     async function obsOnConnected() {
       obs.lastNowPlaying = null;
+      direct.obsConnectedAt = Date.now();
       await obsRefreshLists();
+      directKick();   // 受け取り用ページがいれば、向こうから hello が来て直送がつながる
       try {
         const st = await obsRequest('GetStreamStatus');
         obs.streaming = !!st.outputActive;
@@ -10228,12 +10288,14 @@ registerProcessor('livepad-rec', LivepadRec);
         console.warn('OBSの一覧を取れません:', err);
       }
       renderObsLists();
-      monitorRead();   // 返し：「LIVEPAD DECK Audio」の音量を読み直す
+      legacyRestoreVolume();   // 前の仕組みで上げたままの OBS の音量を戻す（1回だけ）
+      directOnLists();         // 直送：ソースがあるか、受け取り用ページの住所が今の接続先・パスワードか
+      renderObsStatus();
     }
 
     function obsOnEvent(type, data) {
-      if (type === 'InputVolumeChanged') {
-        monitorOnVolumeChanged(data);
+      if (type === 'CustomEvent') {
+        directOnSignal(data);
       } else if (type === 'InputVolumeMeters') {
         obsOnVolumeMeters(data.inputs || []);
       } else if (type === 'StreamStateChanged') {
@@ -10296,62 +10358,333 @@ registerProcessor('livepad-rec', LivepadRec);
       }
     }
 
-    /** このブラウザの音を取り込む音声ソース（アプリケーション音声キャプチャ）を、全部のシーンに追加する */
-    const OBS_AUDIO_SOURCE = 'LIVEPAD DECK Audio';
+    // =========================================================================
+    // OBS への直送：LIVEPAD の音（MASTER の後）を、OBS に置いたブラウザソース「LIVEPAD DECK Audio」へ WebRTC で届ける
+    //   ・合図は OBS 連携の接続で BroadcastCustomEvent（app・room が同じものだけ）。いったんつながれば、OBS 連携が切れても音は流れる
+    //   ・返し（スピーカー）は別の道なので、MON を 0 にしても、BGM・SE を返さなくても、配信の音は変わらない
+    //   ・受け取り用ページ（obs-audio.html）は、ブラウザソースの「OBSで音声を制御する」をオンにして置く（画面には何も出さない）
+    // =========================================================================
+    const RTC_APP = 'livepad-rtc';
+    const RTC_ROOM = `livepad-${APP_CHANNEL}`;          // テスト版と公開版が混ざらないように
+    const DIRECT_SOURCE = 'LIVEPAD DECK Audio';           // 直送のブラウザソース
+    const LEGACY_SOURCE = 'LIVEPAD DECK Audio（アプリ音声）';   // うまくいかないとき用：アプリケーション音声キャプチャ（Windows）
+    const direct = {
+      me: 'tx-' + Math.random().toString(36).slice(2, 8),
+      pc: null, peer: null,
+      state: 'off',          // off / waiting（受け取り側を待つ）/ connecting / connected / lost（切れた）
+      level: -90, jitterMs: null, lastStatusAt: 0,
+      everConnected: false, obsConnectedAt: 0, uiAt: 0,
+      offerId: 0             // 申し込みの番号（古い申し込みへの答えを使わないように）
+    };
+
+    function directWanted() {
+      return state.obs.enabled && state.obs.audioMode === 'direct';
+    }
+
+    /** OBS に直送のブラウザソースがあるか */
+    function directHasSource() {
+      return obs.inputs.some(i => i.inputName === DIRECT_SOURCE && /browser_source/.test(i.inputKind));
+    }
+
+    /** 直送がつながっていて、返しの設定（MON・返す音）を効かせてよいか */
+    function directActive() {
+      return direct.state === 'connected' && state.obs.audioMode === 'direct';
+    }
+
+    /** 配信に音が届いていないかもしれない（赤い印を出す） */
+    function directBad() {
+      return obsConnected() && directWanted() && directHasSource() && direct.state !== 'connected'
+        && (direct.everConnected || Date.now() - direct.obsConnectedAt > 8000);
+    }
+
+    /** 受け取り用ページの住所（OBS の接続先とパスワード、テスト版／公開版の区別を # のあとに付ける） */
+    function directReceiverUrl() {
+      const u = new URL('obs-audio.html', location.href);
+      u.search = '';
+      u.hash = new URLSearchParams({ ws: state.obs.url, pw: state.obs.password, room: RTC_ROOM }).toString();
+      return u.toString();
+    }
+
+    function directSignal(msg) {
+      if (!obsConnected()) return Promise.resolve();
+      return obsRequest('BroadcastCustomEvent', { eventData: { app: RTC_APP, room: RTC_ROOM, from: direct.me, ...msg } }).catch(() => {});
+    }
+
+    /** Opus を高音質のステレオにする（送る側・受け取る側の両方で書く） */
+    function directTuneOpus(sdp) {
+      const m = sdp.match(/a=rtpmap:(\d+) opus\/48000\/2/i);
+      if (!m) return sdp;
+      return sdp.replace(new RegExp(`a=fmtp:${m[1]} ([^\\r\\n]*)`), (line, params) => {
+        const p = {};
+        params.split(';').forEach((kv) => { const [k, v] = kv.trim().split('='); if (k) p[k] = v; });
+        Object.assign(p, { stereo: '1', 'sprop-stereo': '1', maxaveragebitrate: '510000', maxplaybackrate: '48000', useinbandfec: '1', usedtx: '0' });
+        return `a=fmtp:${m[1]} ${Object.entries(p).map(([k, v]) => `${k}=${v}`).join(';')}`;
+      });
+    }
+
+    function directWaitIce(pc) {
+      if (pc.iceGatheringState === 'complete') return Promise.resolve();
+      return new Promise((resolve) => {
+        const t = setTimeout(done, 2000);
+        function done() { clearTimeout(t); pc.removeEventListener('icegatheringstatechange', check); resolve(); }
+        function check() { if (pc.iceGatheringState === 'complete') done(); }
+        pc.addEventListener('icegatheringstatechange', check);
+      });
+    }
+
+    function directSetState(s) {
+      const prev = direct.state;
+      if (prev === s) return;
+      direct.state = s;
+      if (s === 'connected') {
+        if (prev === 'lost') showToast('OBS への直送がつながりました');
+        direct.everConnected = true;
+      } else if (s === 'lost' && prev === 'connected') {
+        showToast('配信に LIVEPAD の音が届いていません（OBS への直送が切れました。自動でつなぎ直しています）');
+        direct.level = -90;
+      }
+      applyMonitorRoute();
+      renderObsStatus();
+    }
+
+    /** 受け取り用ページに音をつなぐ（相手が「いるよ」と言ってきたとき） */
+    async function directCall() {
+      if (!directWanted()) return;
+      audioEngine.ensureInit();
+      directClosePc();
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      direct.pc = pc;
+      direct.offerId++;
+      const track = audioEngine.streamDest.stream.getAudioTracks()[0];
+      const sender = pc.addTrack(track, audioEngine.streamDest.stream);
+      pc.onconnectionstatechange = () => {
+        if (direct.pc !== pc) return;
+        const cs = pc.connectionState;
+        if (cs === 'connected') directSetState('connected');
+        else if (cs === 'failed' || cs === 'disconnected' || cs === 'closed') directSetState(direct.everConnected ? 'lost' : 'waiting');
+      };
+      directSetState(direct.state === 'lost' ? 'lost' : 'connecting');
+      try {
+        const offer = await pc.createOffer();
+        offer.sdp = directTuneOpus(offer.sdp);
+        await pc.setLocalDescription(offer);
+        await directWaitIce(pc);
+        if (direct.pc !== pc) return;
+        try {
+          const prm = sender.getParameters();
+          if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
+          prm.encodings[0].maxBitrate = 510000;
+          await sender.setParameters(prm);
+        } catch (err) { /* そのまま */ }
+        directSignal({ type: 'offer', to: direct.peer, id: direct.offerId, sdp: pc.localDescription.sdp });
+      } catch (err) {
+        console.warn('直送の準備ができません:', err);
+      }
+    }
+
+    function directClosePc() {
+      const pc = direct.pc;
+      direct.pc = null;
+      if (pc) { pc.onconnectionstatechange = null; try { pc.close(); } catch (err) { /* もう閉じている */ } }
+    }
+
+    /** 直送をやめる（OBS連携をオフ・うまくいかないとき用に切り替えたとき） */
+    function directStop() {
+      directClosePc();
+      direct.everConnected = false;
+      direct.state = 'off';
+      direct.level = -90;
+      applyMonitorRoute();
+      renderObsStatus();
+    }
+
+    /** OBS から届いた合図 */
+    async function directOnSignal(e) {
+      if (e.app !== RTC_APP || e.room !== RTC_ROOM || e.from === direct.me) return;
+      if (!directWanted()) return;
+      if (e.type === 'hello') {
+        // 同じ相手とつながっているなら、そのまま（ほかの「いますか」への返事）
+        if (e.from === direct.peer && direct.pc && direct.pc.connectionState === 'connected') return;
+        direct.peer = e.from;
+        directCall();
+        return;
+      }
+      if (e.to !== direct.me) return;
+      if (e.type === 'answer') {
+        if (e.id === direct.offerId && direct.pc && direct.pc.signalingState === 'have-local-offer') {
+          try { await direct.pc.setRemoteDescription({ type: 'answer', sdp: directTuneOpus(e.sdp) }); } catch (err) { console.warn('直送の答えを受け取れません:', err); }
+        }
+      } else if (e.type === 'status') {
+        direct.level = typeof e.level === 'number' ? e.level : -90;
+        direct.jitterMs = typeof e.jitterMs === 'number' ? e.jitterMs : null;
+        direct.lastStatusAt = Date.now();
+        if (Date.now() - direct.uiAt > 400) { direct.uiAt = Date.now(); renderMonitor(); renderDirectStatus(); }
+      }
+    }
+
+    /** 受け取り用ページに「いますか」と聞く（いれば向こうから hello が来る） */
+    function directKick() {
+      if (!directWanted() || !obsConnected()) return;
+      directSignal({ type: 'who' });
+    }
+
+    // 見張り：つながっていなければ 3 秒ごとに聞き直す
+    setInterval(() => {
+      if (!directWanted() || !obsConnected() || !directHasSource()) return;
+      if (direct.state === 'connected' && direct.pc && direct.pc.connectionState !== 'connected') directSetState('lost');
+      if (direct.state !== 'connected' && direct.state !== 'connecting') {
+        if (direct.state === 'off') directSetState('waiting');
+        directKick();
+      }
+      renderObsStatus();
+    }, 3000);
+
+    /** OBS の一覧が変わったとき：受け取り用ページの住所（接続先・パスワード）が古ければ直す */
+    async function directOnLists() {
+      if (!directWanted() || !obsConnected()) return;
+      if (!directHasSource()) { if (direct.state === 'waiting') directSetState('off'); return; }
+      if (direct.state === 'off') directSetState('waiting');
+      try {
+        const { inputSettings } = await obsRequest('GetInputSettings', { inputName: DIRECT_SOURCE });
+        const want = directReceiverUrl();
+        if (inputSettings && inputSettings.url !== want) {
+          await obsRequest('SetInputSettings', { inputName: DIRECT_SOURCE, inputSettings: { url: want, reroute_audio: true }, overlay: true });
+        }
+      } catch (err) { /* 読めなければそのまま */ }
+    }
+
+    /** 前の仕組み（OBS の音量を上げて返しを下げる）で上げたままの OBS の音量を、元に戻す（1回だけ） */
+    async function legacyRestoreVolume() {
+      const up = state.obs.monitor.applied;
+      if (!up || !obsConnected()) return;
+      const src = obs.inputs.find(i => (i.inputName === DIRECT_SOURCE || i.inputName === LEGACY_SOURCE) && !/browser_source/.test(i.inputKind));
+      if (!src) return;
+      try {
+        const r = await obsRequest('GetInputVolume', { inputName: src.inputName });
+        const db = typeof r.inputVolumeDb === 'number' && isFinite(r.inputVolumeDb) ? r.inputVolumeDb : 0;
+        await obsRequest('SetInputVolume', { inputName: src.inputName, inputVolumeDb: Math.max(-100, db - up) });
+        state.obs.monitor.applied = 0;
+        storage.saveState();
+      } catch (err) { /* 戻せなければ次につないだときにもう一度 */ }
+    }
+
+    /** 新しいソースを、まだ入っていない全部のシーンに入れる（シーンを切り替えても音が途切れないように。同じソースなので二重にならない） */
+    async function obsAddToAllScenes(name) {
+      let added = 0;
+      for (const sceneName of obs.scenes) {
+        try {
+          const { sceneItems } = await obsRequest('GetSceneItemList', { sceneName });
+          if ((sceneItems || []).some(it => it.sourceName === name)) continue;
+          await obsRequest('CreateSceneItem', { sceneName, sourceName: name, sceneItemEnabled: true });
+          added++;
+        } catch (err) { /* 入れられないシーンは飛ばす */ }
+      }
+      return added;
+    }
+
+    /** OBS の「デスクトップ音声」がオンか（オンだと LIVEPAD の音が二重に入る） */
+    async function obsDesktopAudioOn() {
+      try {
+        const sp = await obsRequest('GetSpecialInputs');
+        for (const n of [sp.desktop1, sp.desktop2].filter(Boolean)) {
+          const { inputMuted } = await obsRequest('GetInputMute', { inputName: n });
+          if (!inputMuted) return true;
+        }
+      } catch (err) { /* 分からなければ何も言わない */ }
+      return false;
+    }
+
+    /** 「OBS に音声ソースを置く」：直送のブラウザソースを全部のシーンに置く。前の仕組みのソースは名前を変えてミュート（消さない） */
     async function obsAddBrowserAudioSource() {
       const btn = $('btnObsAudioSource');
+      btn.disabled = true;
+      try {
+        await obsRefreshLists();
+        await legacyRestoreVolume();
+        // 前の仕組みの「LIVEPAD DECK Audio」（アプリケーション音声キャプチャ）は、名前を変えて残す
+        const old = obs.inputs.find(i => i.inputName === DIRECT_SOURCE && !/browser_source/.test(i.inputKind));
+        if (old) {
+          const newName = obs.inputs.some(i => i.inputName === LEGACY_SOURCE) ? `${LEGACY_SOURCE} 2` : LEGACY_SOURCE;
+          await obsRequest('SetInputName', { inputName: DIRECT_SOURCE, newInputName: newName });
+          await obsRefreshLists();
+        }
+        for (const i of obs.inputs.filter(i => i.inputName.startsWith(LEGACY_SOURCE))) {
+          await obsRequest('SetInputMute', { inputName: i.inputName, inputMuted: true }).catch(() => {});
+        }
+        const inputSettings = { url: directReceiverUrl(), width: 64, height: 64, reroute_audio: true, shutdown: false, restart_when_active: false };
+        const exists = directHasSource();
+        if (!exists) {
+          const cur = await obsRequest('GetCurrentProgramScene');
+          await obsRequest('CreateInput', { sceneName: cur.currentProgramSceneName || cur.sceneName, inputName: DIRECT_SOURCE, inputKind: 'browser_source', inputSettings, sceneItemEnabled: true });
+        } else {
+          await obsRequest('SetInputSettings', { inputName: DIRECT_SOURCE, inputSettings, overlay: true });
+          await obsRequest('PressInputPropertiesButton', { inputName: DIRECT_SOURCE, propertyName: 'refreshnocache' }).catch(() => {});
+        }
+        await obsRequest('SetInputMute', { inputName: DIRECT_SOURCE, inputMuted: false }).catch(() => {});
+        await obsRefreshLists();
+        const added = await obsAddToAllScenes(DIRECT_SOURCE);
+        state.obs.audioMode = 'direct';
+        storage.saveState();
+        direct.obsConnectedAt = Date.now();
+        directSetState(direct.state === 'connected' ? 'connected' : 'waiting');
+        setTimeout(directKick, 1500);
+        const desktopOn = await obsDesktopAudioOn();
+        obs.audioNote = desktopOn
+          ? `「${DIRECT_SOURCE}」を置きました。OBSの「デスクトップ音声」もオンなので、LIVEPAD DECK の音が二重に入ります。OBSの音声ミキサーで「デスクトップ音声」をミュートしてください（ほかのアプリの音も入らなくなります）`
+          : `「${DIRECT_SOURCE}」を置きました${old ? `（前の「${DIRECT_SOURCE}」は「${LEGACY_SOURCE}」に名前を変えてミュートしました）` : ''}。数秒でつながります`;
+        renderObsStatus();
+        obsRefreshLists();
+        showToast(exists ? `「${DIRECT_SOURCE}」を置き直しました` : `「${DIRECT_SOURCE}」を置きました${added ? `（${added + 1}個のシーン）` : ''}`);
+      } catch (err) {
+        showToast(`置けませんでした：${err.message}`);
+      } finally {
+        btn.disabled = obs.status !== 'connected';
+      }
+    }
+
+    /** うまくいかないとき用：このブラウザの音を取り込む音声ソース（アプリケーション音声キャプチャ）で入れる。直送はやめる（MON は使えない） */
+    async function obsAddLegacyAudioSource() {
+      const btn = $('btnObsLegacyAudio');
       btn.disabled = true;
       try {
         const { inputKinds } = await obsRequest('GetInputKindList', { unversioned: false });
         const kind = (inputKinds || []).find(k => k.startsWith('wasapi_process_output_capture'));
         if (!kind) {
-          showToast('この機能は Windows の OBS 28 以降で使えます。OBSの「アプリケーション音声キャプチャ」を手で追加してください');
+          showToast('この方法は Windows の OBS 28 以降で使えます');
           return;
         }
         await obsRefreshLists();
         const cur = await obsRequest('GetCurrentProgramScene');
         const current = cur.currentProgramSceneName || cur.sceneName;
-        const exists = obs.inputs.some(i => i.inputName === OBS_AUDIO_SOURCE);
+        const exists = obs.inputs.some(i => i.inputName === LEGACY_SOURCE);
         if (!exists) {
           // 窓の選び方：題名が合えばその窓、変わっても同じアプリ（chrome.exe など）なら取り込み続ける
-          await obsRequest('CreateInput', { sceneName: current, inputName: OBS_AUDIO_SOURCE, inputKind: kind, inputSettings: { priority: 2 }, sceneItemEnabled: true });
+          await obsRequest('CreateInput', { sceneName: current, inputName: LEGACY_SOURCE, inputKind: kind, inputSettings: { priority: 2 }, sceneItemEnabled: true });
         }
         // OBSが見つけている窓の中から、このページ（LIVEPAD DECK）の窓を選ぶ
-        const { propertyItems } = await obsRequest('GetInputPropertiesListPropertyItems', { inputName: OBS_AUDIO_SOURCE, propertyName: 'window' });
+        const { propertyItems } = await obsRequest('GetInputPropertiesListPropertyItems', { inputName: LEGACY_SOURCE, propertyName: 'window' });
         const items = (propertyItems || []).filter(it => it.itemValue);
         const item = items.find(it => it.itemName.includes(document.title))
           || items.find(it => /LIVEPAD DECK/.test(it.itemName))
           || items.find(it => /\b(chrome|msedge)\.exe/i.test(it.itemName));
         if (item) {
-          await obsRequest('SetInputSettings', { inputName: OBS_AUDIO_SOURCE, inputSettings: { window: item.itemValue, priority: 2 }, overlay: true });
+          await obsRequest('SetInputSettings', { inputName: LEGACY_SOURCE, inputSettings: { window: item.itemValue, priority: 2 }, overlay: true });
         }
-        // ほかのシーンにも同じソースを入れる（シーンを切り替えても音が途切れないように。同じソースなので音は二重にならない）
-        let added = 0;
-        for (const sceneName of obs.scenes) {
-          try {
-            const { sceneItems } = await obsRequest('GetSceneItemList', { sceneName });
-            if ((sceneItems || []).some(it => it.sourceName === OBS_AUDIO_SOURCE)) continue;
-            await obsRequest('CreateSceneItem', { sceneName, sourceName: OBS_AUDIO_SOURCE, sceneItemEnabled: true });
-            added++;
-          } catch (err) { /* 入れられないシーンは飛ばす */ }
-        }
-        obsRefreshLists();
-        // デスクトップ音声もオンだと、同じ音が二重に入る
-        let desktopOn = false;
-        try {
-          const sp = await obsRequest('GetSpecialInputs');
-          for (const n of [sp.desktop1, sp.desktop2].filter(Boolean)) {
-            const { inputMuted } = await obsRequest('GetInputMute', { inputName: n });
-            if (!inputMuted) desktopOn = true;
-          }
-        } catch (err) { /* 分からなければ何も言わない */ }
+        await obsRequest('SetInputMute', { inputName: LEGACY_SOURCE, inputMuted: false }).catch(() => {});
+        if (directHasSource()) await obsRequest('SetInputMute', { inputName: DIRECT_SOURCE, inputMuted: true }).catch(() => {});
+        await obsRefreshLists();
+        await obsAddToAllScenes(LEGACY_SOURCE);
+        state.obs.audioMode = 'legacy';
+        storage.saveState();
+        directStop();
+        const desktopOn = await obsDesktopAudioOn();
         obs.audioNote = !item
-          ? `「${OBS_AUDIO_SOURCE}」を追加しましたが、ブラウザの窓が見つかりませんでした。OBSでこのソースをダブルクリックし、「ウィンドウ」でこのブラウザを選んでください`
+          ? `「${LEGACY_SOURCE}」を追加しましたが、ブラウザの窓が見つかりませんでした。OBSでこのソースをダブルクリックし、「ウィンドウ」でこのブラウザを選んでください`
           : desktopOn
-            ? `「${OBS_AUDIO_SOURCE}」を追加しました。OBSの「デスクトップ音声」もオンなので、LIVEPAD DECKの音が二重に入ります。OBSの音声ミキサーで「デスクトップ音声」をミュートしてください（ほかのアプリの音も入らなくなります）`
-            : `「${OBS_AUDIO_SOURCE}」を追加しました（${item.itemName}）。OBSの音声ミキサーで、BGMを流すとメーターが動くか確認してください`;
+            ? `「${LEGACY_SOURCE}」で入れるようにしました。OBSの「デスクトップ音声」もオンなので、LIVEPAD DECKの音が二重に入ります。「デスクトップ音声」をミュートしてください`
+            : `「${LEGACY_SOURCE}」で入れるようにしました（${item.itemName}）。この方法では MIXER の MON は使えません。直送に戻すときは「OBS に音声ソースを置く」を押してください`;
         renderObsStatus();
-        showToast(exists ? `「${OBS_AUDIO_SOURCE}」の設定を直しました` : `「${OBS_AUDIO_SOURCE}」を追加しました${added ? `（${added + 1}個のシーン）` : ''}`);
+        obsRefreshLists();
       } catch (err) {
         showToast(`追加できませんでした：${err.message}`);
       } finally {
@@ -10359,89 +10692,10 @@ registerProcessor('livepad-rec', LivepadRec);
       }
     }
 
-    // ---- 返し（MONITOR）：自分に聞こえる音だけを下げ、下げたぶん OBS の「LIVEPAD DECK Audio」を上げて、配信の音量は変えない ----
-    const monitor = { available: false, base: null, lastSet: null, limited: false, timer: 0, busy: false, again: false };
-
-    /** OBSの「LIVEPAD DECK Audio」の今の音量を読み、元の（配信の）音量を求める */
-    async function monitorRead() {
-      if (!obsConnected()) { monitor.available = false; renderMonitor(); return; }
-      if (!obs.inputs.some(i => i.inputName === OBS_AUDIO_SOURCE)) {
-        // ソースがない：OBS側で上げられないので、返しも下げない
-        monitor.available = false;
-        monitor.base = null;
-        if (state.obs.monitor.applied) { state.obs.monitor.applied = 0; audioEngine.setMonitorDb(0); storage.saveState(); }
-        renderMonitor();
-        return;
-      }
-      try {
-        const r = await obsRequest('GetInputVolume', { inputName: OBS_AUDIO_SOURCE });
-        const db = typeof r.inputVolumeDb === 'number' && isFinite(r.inputVolumeDb) ? r.inputVolumeDb : 0;
-        monitor.base = db - state.obs.monitor.applied;   // 前に上げたぶんを引くと、元の配信の音量
-        monitor.available = true;
-        await monitorApply();
-      } catch (err) {
-        monitor.available = false;
-      }
-      renderMonitor();
-    }
-
-    /** 返しの設定どおりに、LIVEPAD の音を下げ、OBS 側を同じだけ上げる */
-    async function monitorApply() {
-      if (!monitor.available || monitor.base === null || !obsConnected()) { renderMonitor(); return; }
-      if (monitor.busy) { monitor.again = true; return; }
-      monitor.busy = true;
-      try {
-        do {
-          monitor.again = false;
-          const want = -state.obs.monitor.db;                                 // 上げたい量
-          const room = Math.max(0, -MONITOR_MIN_DB - Math.max(0, monitor.base)); // OBS は +26dB まで
-          const comp = Math.min(want, room);
-          monitor.limited = comp < want - 0.05;
-          if (Math.abs(comp - state.obs.monitor.applied) > 0.01 || monitor.lastSet === null) {
-            const target = monitor.base + comp;
-            monitor.lastSet = target;
-            await obsRequest('SetInputVolume', { inputName: OBS_AUDIO_SOURCE, inputVolumeDb: target });
-            state.obs.monitor.applied = comp;
-            audioEngine.setMonitorDb(-comp);
-            storage.saveState();
-          }
-        } while (monitor.again);
-      } catch (err) {
-        console.warn('返しの音量を合わせられません:', err);
-      } finally {
-        monitor.busy = false;
-      }
-      renderMonitor();
-    }
-
-    /** フェーダーを動かしている間は、少しまとめてから送る */
-    function monitorApplySoon() {
-      renderMonitor();
-      if (monitor.timer) return;
-      monitor.timer = setTimeout(() => { monitor.timer = 0; monitorApply(); }, 40);
-    }
-
-    /** OBS の音量が変わった：自分で変えたのでなければ（OBSのフェーダーを手で動かした）、それを新しい元の音量にする */
-    function monitorOnVolumeChanged(data) {
-      if (data.inputName !== OBS_AUDIO_SOURCE || typeof data.inputVolumeDb !== 'number') return;
-      if (monitor.lastSet !== null && Math.abs(data.inputVolumeDb - monitor.lastSet) < 0.05) return;
-      monitor.base = data.inputVolumeDb - state.obs.monitor.applied;
-      monitor.lastSet = data.inputVolumeDb;
-      monitorApply();
-    }
-
-    /** OBS連携をオフにするとき：OBS の音量を元に戻し、返しも 0dB に */
-    async function monitorReset() {
-      if (obsConnected() && monitor.base !== null && state.obs.monitor.applied) {
-        try {
-          monitor.lastSet = monitor.base;
-          await obsRequest('SetInputVolume', { inputName: OBS_AUDIO_SOURCE, inputVolumeDb: monitor.base });
-          state.obs.monitor.applied = 0;
-          audioEngine.setMonitorDb(0);
-          storage.saveState();
-        } catch (err) { /* 戻せなくても進める */ }
-      }
-      monitor.available = false;
+    // ---- 返し（MON）：自分に聞こえる音。直送がつながっている間だけ、大きさ（0＝OFF）と返す音（BGM・SE）が効く ----
+    function applyMonitorRoute() {
+      const m = state.obs.monitor;
+      audioEngine.setMonitorRoute(directActive(), m.level, m.bgm, m.se);
       renderMonitor();
     }
 
@@ -10450,20 +10704,47 @@ registerProcessor('livepad-rec', LivepadRec);
       const label = $('monitorValue');
       if (!f || !label) return;
       const m = state.obs.monitor;
-      const on = monitor.available;
+      const on = directActive();
       f.classList.toggle('is-off', !on);
       label.classList.toggle('is-off', !on);
-      label.classList.toggle('is-limited', on && monitor.limited);
-      const eff = on ? -Math.min(-m.db, m.applied) : -m.applied;
-      label.textContent = on ? `${eff === 0 ? '0' : eff.toFixed(1).replace(/\.0$/, '')}dB` : 'OBS';
-      if (faderApi.monitor && !f.classList.contains('is-dragging')) faderApi.monitor.set(Math.round((1 - m.db / MONITOR_MIN_DB) * 100));
-      const what = '返し：自分に聞こえる LIVEPAD の音だけを下げます（配信の音量は変わりません）';
-      f.title = !obsConnected()
-        ? `${what}。OBSにつなぐと使えます（右上の OBS ボタン）`
-        : !on ? `${what}。OBSに「${OBS_AUDIO_SOURCE}」がありません（OBS連携の画面の「ブラウザの音をOBSに追加」で作れます）`
-          : monitor.limited ? `${what}。OBS側をこれ以上上げられないので、ここまでしか下げられません`
-            : `${what}。今 ${eff}dB（OBSの「${OBS_AUDIO_SOURCE}」を +${m.applied.toFixed(1)}dB）`;
-      label.title = f.title;
+      label.textContent = on ? (m.level <= 0 ? 'OFF' : `${Math.round(m.level * 100)}%`) : '—';
+      if (faderApi.monitor && !f.classList.contains('is-dragging')) faderApi.monitor.set(Math.round(m.level * 100));
+      const dot = $('monDot');
+      const sound = on && Date.now() - direct.lastStatusAt < 2000 && direct.level > -60;
+      dot.className = `mon-dot${on ? (sound ? ' is-sound' : ' is-ok') : directBad() ? ' is-bad' : ''}`;
+      const what = '返し（MON）：自分に聞こえる音の大きさです。配信の音は変わりません';
+      const tip = on
+        ? `${what}。OBS に届いている音 ${direct.level > -89 ? `${direct.level.toFixed(0)} dB` : '無音'}${direct.jitterMs !== null ? `・受け取り側の待ち 約 ${direct.jitterMs} ms` : ''}`
+        : state.obs.audioMode === 'legacy' ? `${what}。今の入れ方（アプリ音声）では使えません（OBS連携の画面で「OBS に音声ソースを置く」を押すと使えます）`
+          : directBad() ? `${what}。OBS への直送が切れています（配信に LIVEPAD の音が届いていないかもしれません）`
+            : `${what}。OBS への直送がつながると使えます（右上の OBS ボタン →「OBS に音声ソースを置く」）`;
+      f.title = tip;
+      label.title = tip;
+      dot.title = tip;
+      document.querySelectorAll('#monRoute [data-mon]').forEach((b) => {
+        const k = b.dataset.mon;
+        b.setAttribute('aria-pressed', String(!!m[k]));
+        b.classList.toggle('is-on', !!m[k]);
+        b.disabled = !on;
+        b.title = on ? `${k === 'bgm' ? 'BGM' : 'SE'}を自分に${m[k] ? '返しています（押すと返さない）' : '返していません（押すと返す）'}。配信の音は変わりません` : tip;
+      });
+    }
+
+    /** OBS連携の画面：直送の今の様子 */
+    function renderDirectStatus() {
+      const el = $('obsDirectStatus');
+      if (!el) return;
+      let text = '', cls = 'text-slate-500';
+      if (obs.status !== 'connected') text = '';
+      else if (state.obs.audioMode === 'legacy') { text = `今は「${LEGACY_SOURCE}」（アプリ音声）で入れています`; }
+      else if (!directHasSource()) { text = 'まだ OBS に音声ソースがありません。上のボタンで置いてください'; cls = 'text-amber-200'; }
+      else if (direct.state === 'connected') {
+        text = `直送：つながっています（OBS に届いている音 ${direct.level > -89 ? `${direct.level.toFixed(0)} dB` : '無音'}${direct.jitterMs !== null ? `・受け取り側の待ち 約 ${direct.jitterMs} ms` : ''}）`;
+        cls = 'text-emerald-300';
+      } else if (directBad()) { text = '直送：つながっていません。配信に LIVEPAD の音が届いていないかもしれません（自動でつなぎ直しています）'; cls = 'text-red-300'; }
+      else text = '直送：つないでいます…';
+      el.textContent = text;
+      el.className = `text-[11px] leading-relaxed ${cls}${text ? '' : ' hidden'}`;
     }
 
     // =========================================================================
@@ -11130,6 +11411,11 @@ registerProcessor('livepad-rec', LivepadRec);
       document.getElementById('obsCard').classList.toggle('is-off', !o.enabled);
       document.getElementById('btnObsNpCreate').disabled = obs.status !== 'connected';
       document.getElementById('btnObsAudioSource').disabled = obs.status !== 'connected';
+      document.getElementById('btnObsLegacyAudio').disabled = obs.status !== 'connected';
+      pill.classList.toggle('is-direct-bad', directBad());   // 直送が切れている：配信に音が届いていないかもしれない
+      if (directBad()) pill.title = '配信に LIVEPAD の音が届いていないかもしれません（OBS への直送が切れています）';
+      renderDirectStatus();
+      renderMonitor();
       document.getElementById('btnObsConnect').textContent = obs.status === 'connected' ? '再接続' : '接続';
       const es = document.getElementById('editObsState');
       if (es) es.textContent = obs.status === 'connected' ? 'OBS：接続中' : 'OBS：未接続';
@@ -11235,7 +11521,7 @@ registerProcessor('livepad-rec', LivepadRec);
         state.obs.enabled = e.target.checked;
         save();
         if (state.obs.enabled) obsConnect();
-        else monitorReset().finally(() => { obsDisconnect(); setObsStatus('off'); });
+        else { directStop(); obsDisconnect(); setObsStatus('off'); }
       });
       $('obsUrl').addEventListener('change', (e) => { state.obs.url = e.target.value.trim() || createDefaultObs().url; save(); });
       $('obsPassword').addEventListener('change', (e) => { state.obs.password = e.target.value; save(); });
@@ -11264,6 +11550,7 @@ registerProcessor('livepad-rec', LivepadRec);
         obsSyncNowPlaying(true);
       });
       $('btnObsAudioSource').addEventListener('click', obsAddBrowserAudioSource);
+      $('btnObsLegacyAudio').addEventListener('click', obsAddLegacyAudioSource);
       $('btnObsNpCreate').addEventListener('click', () => {
         state.obs.nowPlaying.inputName = $('obsNpInput').value.trim();
         save();
@@ -13245,15 +13532,24 @@ registerProcessor('livepad-rec', LivepadRec);
         value: state.bgmPan,
         onInput: (v) => { state.bgmPan = v; audioEngine.setPan('bgm', v); storage.saveState(); }
       });
-      // 返し：上いっぱい＝0dB（配信と同じ）、下いっぱい＝-26dB
+      // 返し（MON）：上いっぱい＝100%（配信と同じ大きさ）、下いっぱい＝OFF。直送がつながっている間だけ効く
       faderApi.monitor = createVFader($('faderMonitor'), {
-        value: Math.round((1 - state.obs.monitor.db / MONITOR_MIN_DB) * 100),
+        value: Math.round(state.obs.monitor.level * 100),
         defaultValue: 100,
         onInput: (pct) => {
-          state.obs.monitor.db = Math.round(MONITOR_MIN_DB * (1 - pct / 100) * 2) / 2;
-          monitorApplySoon();
+          state.obs.monitor.level = pct / 100;
+          applyMonitorRoute();
           storage.saveState();
         }
+      });
+      // 返す音：BGM・SE を自分に返すか（配信の音は変わらない）
+      document.querySelectorAll('#monRoute [data-mon]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const k = b.dataset.mon;
+          state.obs.monitor[k] = !state.obs.monitor[k];
+          applyMonitorRoute();
+          storage.saveState();
+        });
       });
       renderMonitor();
     }

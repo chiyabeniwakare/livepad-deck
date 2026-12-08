@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>LIVEPAD DECK Audio</title>
+<style>
+  /* OBS のブラウザソースで開く受け取り用ページ。画面には何も出さない（#debug のときだけ状態を出す） */
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  #dbg { display: none; margin: 6px; padding: 6px 10px; border-radius: 8px; background: rgba(10, 13, 20, .85); color: #e2e8f0; font: 700 14px/1.4 system-ui, sans-serif; }
+  body.debug #dbg { display: inline-block; }
+</style>
+</head>
+<body>
+<div id="dbg">LIVEPAD DECK Audio：準備中</div>
+<audio id="player" autoplay></audio>
+<script>
+'use strict';
+// LIVEPAD DECK から届く音を、OBS の中だけに流す（ブラウザソースの「OBSで音声を制御する」をオンにして置く）
+//   合図：OBS WebSocket の BroadcastCustomEvent（app・room が同じものだけ）
+//   音：WebRTC（Opus・ステレオ・510kbps）
+const APP = 'livepad-rtc';
+const q = new URLSearchParams(location.hash.slice(1));
+const ROOM = q.get('room') || 'livepad-prod';
+const ME = 'rx-' + Math.random().toString(36).slice(2, 8);
+if (q.has('debug')) document.body.classList.add('debug');
+let ws = null, ready = false, n = 0, pc = null, from = null, actx = null, analyser = null, abuf = null, statsTimer = 0;
+
+function show(t) { document.getElementById('dbg').textContent = 'LIVEPAD DECK Audio：' + t; }
+
+async function sha(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  let bin = '';
+  new Uint8Array(buf).forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+
+function connect() {
+  ready = false;
+  try { ws = new WebSocket(q.get('ws') || 'ws://127.0.0.1:4455', 'obswebsocket.json'); } catch (err) { setTimeout(connect, 3000); return; }
+  const me = ws;
+  show('OBSにつないでいます');
+  ws.onmessage = async (ev) => {
+    let m;
+    try { m = JSON.parse(ev.data); } catch (err) { return; }
+    const d = m.d || {};
+    if (m.op === 0) {
+      let authentication;
+      if (d.authentication) {
+        const pw = q.get('pw') || '';
+        authentication = await sha(await sha(pw + d.authentication.salt) + d.authentication.challenge);
+      }
+      me.send(JSON.stringify({ op: 1, d: { rpcVersion: 1, authentication, eventSubscriptions: 1 } }));
+    } else if (m.op === 2) {
+      ready = true;
+      show('LIVEPAD DECK を待っています');
+      signal({ type: 'hello' });
+    } else if (m.op === 5) {
+      const e = d.eventData || {};
+      if (d.eventType === 'CustomEvent' && e.app === APP && e.room === ROOM && e.from !== ME) onSignal(e);
+    }
+  };
+  ws.onclose = () => { if (ws === me) { ready = false; show('OBSにつなぎ直しています'); setTimeout(connect, 3000); } };
+}
+
+function signal(msg) {
+  if (!ws || !ready) return;
+  ws.send(JSON.stringify({ op: 6, d: { requestType: 'BroadcastCustomEvent', requestId: 'r' + (++n), requestData: { eventData: { app: APP, room: ROOM, from: ME, ...msg } } } }));
+}
+
+/** Opus を高音質のステレオにする（書かないと、受け取り側で1つにまとめられる） */
+function tune(sdp) {
+  const m = sdp.match(/a=rtpmap:(\d+) opus\/48000\/2/i);
+  if (!m) return sdp;
+  return sdp.replace(new RegExp(`a=fmtp:${m[1]} ([^\\r\\n]*)`), (line, params) => {
+    const p = {};
+    params.split(';').forEach((kv) => { const [k, v] = kv.trim().split('='); if (k) p[k] = v; });
+    Object.assign(p, { stereo: '1', 'sprop-stereo': '1', maxaveragebitrate: '510000', maxplaybackrate: '48000', useinbandfec: '1', usedtx: '0' });
+    return `a=fmtp:${m[1]} ${Object.entries(p).map(([k, v]) => `${k}=${v}`).join(';')}`;
+  });
+}
+
+function waitIce(c) {
+  if (c.iceGatheringState === 'complete') return Promise.resolve();
+  return new Promise((resolve) => {
+    const t = setTimeout(done, 2000);
+    function done() { clearTimeout(t); c.removeEventListener('icegatheringstatechange', check); resolve(); }
+    function check() { if (c.iceGatheringState === 'complete') done(); }
+    c.addEventListener('icegatheringstatechange', check);
+  });
+}
+
+async function onSignal(m) {
+  if (m.type === 'who') { signal({ type: 'hello' }); return; }
+  if (m.to !== ME) return;
+  if (m.type === 'offer') answer(m);
+}
+
+async function answer(m) {
+  if (pc) { try { pc.close(); } catch (err) { /* もう閉じている */ } }
+  from = m.from;
+  pc = new RTCPeerConnection({ iceServers: [] });
+  const mine = pc;
+  pc.ontrack = (e) => {
+    try { e.receiver.jitterBufferTarget = 0; } catch (err) { /* 使えないとき */ }   // できるだけ待たずに鳴らす
+    const stream = e.streams[0] || new MediaStream([e.track]);
+    const player = document.getElementById('player');
+    player.srcObject = stream;
+    player.play().catch(() => {});
+    if (!actx) actx = new AudioContext();
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 1024;
+    abuf = new Float32Array(analyser.fftSize);
+    actx.createMediaStreamSource(stream).connect(analyser);
+    actx.resume();
+  };
+  pc.onconnectionstatechange = () => { if (mine === pc) show(pc.connectionState === 'connected' ? '受け取り中' : pc.connectionState); };
+  await pc.setRemoteDescription({ type: 'offer', sdp: tune(m.sdp) });
+  const ans = await pc.createAnswer();
+  ans.sdp = tune(ans.sdp);
+  await pc.setLocalDescription(ans);
+  await waitIce(pc);
+  if (mine !== pc) return;
+  signal({ type: 'answer', to: from, id: m.id, sdp: pc.localDescription.sdp });   // どの申し込みへの答えか
+  startStats();
+}
+
+/** 2回/秒：届いている音の大きさと、受け取り側の待ち時間を LIVEPAD DECK へ */
+function startStats() {
+  clearInterval(statsTimer);
+  let lastDelay = 0, lastCount = 0;
+  statsTimer = setInterval(async () => {
+    if (!pc) return;
+    let level = -90;
+    if (analyser) {
+      analyser.getFloatTimeDomainData(abuf);
+      let s = 0;
+      for (let i = 0; i < abuf.length; i++) s += abuf[i] * abuf[i];
+      const rms = Math.sqrt(s / abuf.length);
+      level = rms > 0 ? Math.max(-90, 20 * Math.log10(rms)) : -90;
+    }
+    let jitterMs = null;
+    try {
+      (await pc.getStats()).forEach((r) => {
+        if (r.type === 'inbound-rtp' && r.kind === 'audio' && r.jitterBufferEmittedCount) {
+          const dd = r.jitterBufferDelay - lastDelay, dc = r.jitterBufferEmittedCount - lastCount;
+          if (dc > 0) jitterMs = Math.round((dd / dc) * 1000);
+          lastDelay = r.jitterBufferDelay; lastCount = r.jitterBufferEmittedCount;
+        }
+      });
+    } catch (err) { /* 測れなければ送らない */ }
+    signal({ type: 'status', to: from, level, jitterMs, state: pc.connectionState });
+  }, 500);
+}
+
+connect();
+</script>
+</body>
+</html>

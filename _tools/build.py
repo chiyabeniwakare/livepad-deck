@@ -45,6 +45,8 @@ def build_dev():
     DEV_DIR.mkdir(exist_ok=True)
     (DEV_DIR / 'index.html').write_text(out, encoding='utf-8')
     shutil.copyfile(ROOT / 'privacy.html', DEV_DIR / 'privacy.html')
+    # OBS の中に置く受け取り用ページ（LIVEPAD DECK の音を OBS に直接届ける）
+    shutil.copyfile(ROOT / '_src' / 'obs-audio.html', DEV_DIR / 'obs-audio.html')
     # ホーム画面のアイコン：テスト版は DEV の印付き
     shutil.copyfile(ROOT / '_src' / 'apple-touch-icon-dev.png', DEV_DIR / 'apple-touch-icon.png')
     print(f'テスト版を作りました: dev/index.html（{stamp}、CSS {len(css) // 1024}KB）')
@@ -56,6 +58,8 @@ def release():
         sys.exit('先に python3 _tools/build.py でテスト版を作ってください')
     shutil.copyfile(dev, ROOT / 'index.html')
     shutil.copyfile(ROOT / '_src' / 'apple-touch-icon.png', ROOT / 'apple-touch-icon.png')
+    # OBS の中に置く受け取り用ページ
+    shutil.copyfile(DEV_DIR / 'obs-audio.html', ROOT / 'obs-audio.html')
     # DJの試作ページ（テスト版で確かめたものをそのまま）
     if (DEV_DIR / 'dj.html').exists():
         shutil.copyfile(DEV_DIR / 'dj.html', ROOT / 'dj.html')
