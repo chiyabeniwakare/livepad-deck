@@ -891,6 +891,10 @@
     .yt-pill.is-warn .obs-pill-dot { background: #fbbf24; }
     .yt-pill.is-err .obs-pill-dot { background: #f87171; }
     .edit-yt { padding-top: 10px; border-top: 1px solid rgb(var(--n-262c3a)); }
+    .chat-src { padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 900; letter-spacing: .04em; color: #fff; }
+    .chat-src-yt { background: #dc2626; }
+    .chat-src-tw { background: #7c3aed; }
+    .yt-log .chat-src { padding: 0 4px; font-size: 9.5px; margin-right: 4px; vertical-align: 1px; }
     .yt-log { display: grid; gap: 3px; font-size: 11px; }
     .yt-log li { display: flex; gap: 8px; color: rgb(var(--n-cbd5e1)); }
     .yt-log li span:first-child { color: rgb(var(--n-64748b)); font-variant-numeric: tabular-nums; }
@@ -1394,7 +1398,7 @@
     .startup-mark svg { width: 36px; height: 36px; }
     .startup-title { font-size: 40px; line-height: 1; letter-spacing: .03em; }
     .startup-desc { font-size: 16px; }
-    .startup-features { list-style: none; margin: 0; padding: 0; width: min(920px, 100%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: left; }
+    .startup-features { list-style: none; margin: 0; padding: 0; width: min(920px, 100%); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); text-align: left; }
     .startup-features li { padding: 4px 28px; display: flex; flex-direction: column; gap: 10px; }
     .startup-features li + li { border-left: 1px solid rgb(var(--n-262c3a)); }
     .startup-features svg { width: 28px; height: 28px; flex: none; color: rgb(var(--ac-text)); }
@@ -1405,7 +1409,7 @@
     /* 狭い PC 画面など：できることは縦に並べる */
     @media (max-width: 720px) and (min-height: 501px) {
       .startup-inner { gap: 28px; }
-      .startup-features { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .startup-features { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 14px; }
       .startup-features li { flex-direction: row; gap: 14px; padding: 0 4px; }
       .startup-features li + li { border-left: 0; }
     }
@@ -1421,12 +1425,18 @@
       .startup-actions { grid-area: act; align-items: flex-start; gap: 10px; }
       .startup-actions > button:not(#btnStartLocal) { padding: 12px 20px; font-size: 14px; }
       .startup-note { font-size: 11px; }
-      .startup-features { grid-area: feat; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-left: 26px; border-left: 1px solid rgb(var(--n-262c3a)); }
+      .startup-features { grid-area: feat; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-left: 26px; border-left: 1px solid rgb(var(--n-262c3a)); }
       .startup-features li { flex-direction: row; gap: 12px; padding: 0; }
       .startup-features li + li { border-left: 0; }
       .startup-features svg { width: 22px; height: 22px; }
       .sf-title { font-size: 14px; }
       .sf-text { font-size: 12px; line-height: 1.6; }
+    }
+    /* さらに背の低い画面（iPhone SE の横向きなど）：できることが4つあっても1画面に収める */
+    @media (orientation: landscape) and (max-height: 400px) {
+      #startupOverlay { padding-top: 12px; padding-bottom: 12px; }
+      .startup-features { gap: 10px; }
+      .sf-text { line-height: 1.5; }
     }
     /* 横向きのすすめ：指で操作する端末を縦にしたときだけ（起動画面・ホーム画面に追加のすすめを閉じたあと） */
     .rotate-hint { display: none; }
@@ -1789,7 +1799,7 @@
     }
     @media (pointer: coarse) { .fx-pad-auto { height: 30px; padding: 0 12px; } }
     /* 公開版ではYouTubeコメントの機能を隠す（YT_ENABLED） */
-    html.no-yt :is(#btnYtPill, .edit-yt, .pad-yt-tag) { display: none !important; }
+    html.no-yt :is(#btnYtPill, .edit-yt, .pad-yt-tag, .startup-chat) { display: none !important; }
     @container (max-height: 120px) {
       .fx-axis-y { display: none; }
     }
@@ -1896,6 +1906,10 @@
           <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"></circle><path d="M16.2 7.8a6 6 0 0 1 0 8.4"></path><path d="M7.8 16.2a6 6 0 0 1 0-8.4"></path><path d="M19.1 4.9a10 10 0 0 1 0 14.2"></path><path d="M4.9 19.1a10 10 0 0 1 0-14.2"></path></svg>
           <div><p class="sf-title text-slate-100">OBS連携（PC）</p><p class="sf-text text-slate-400">曲名をOBSに表示、しゃべるとBGMを下げる、配信の開始と連動</p></div>
         </li>
+        <li class="startup-chat">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"></path><path d="M9 11.5h.01"></path><path d="M12.5 11.5h.01"></path><path d="M16 11.5h.01"></path></svg>
+          <div><p class="sf-title text-slate-100">コメント連動</p><p class="sf-text text-slate-400">YouTube・Twitch のコメントの言葉で、パッドを鳴らせます</p></div>
+        </li>
       </ul>
 
       <!-- 始め方 -->
@@ -1998,7 +2012,7 @@
         </button>
 
         <!-- 設定ボタン -->
-        <button id="btnYtPill" type="button" class="obs-pill yt-pill" title="YouTubeのコメントで鳴らす" aria-label="YouTubeのコメントで鳴らす"><span class="obs-pill-dot"></span><span class="yt-pill-label">YT</span></button>
+        <button id="btnYtPill" type="button" class="obs-pill yt-pill" title="コメントで鳴らす（YouTube・Twitch）" aria-label="コメントで鳴らす（YouTube・Twitch）"><span class="obs-pill-dot"></span><span class="yt-pill-label">CHAT</span></button>
         <button id="btnObsPill" type="button" class="obs-pill obs-only" title="OBS連携" aria-label="OBS連携"><span class="obs-pill-dot"></span>OBS</button>
         <button id="btnOpenSettings" type="button" title="設定・データ管理" class="p-1.5 rounded-lg border border-[rgb(var(--n-2c3445))] bg-[rgb(var(--n-1a1f2b))] hover:bg-[rgb(var(--n-222838))] text-slate-300 hover:text-slate-50 transition-all">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2551,9 +2565,9 @@
         <div class="edit-yt">
           <label class="flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
             <input id="editYtComment" type="checkbox" class="obs-check">
-            YouTubeのコメントで鳴らす
+            コメントで鳴らす（YouTube・Twitch）
           </label>
-          <p class="text-[11px] text-slate-500 mt-1">コメントがこのパッドの名前と同じとき、1回鳴らします（右上の YT ボタンでつなぎます）。OBS ACTION は動かしません</p>
+          <p class="text-[11px] text-slate-500 mt-1">コメントがこのパッドの名前と同じとき、1回鳴らします（右上の CHAT ボタンでつなぎます）。OBS ACTION は動かしません</p>
         </div>
       </div>
 
@@ -2796,40 +2810,50 @@
     <div class="obs-sheet bg-[rgb(var(--n-181c26))] border border-[rgb(var(--n-30384b))] rounded-2xl w-full max-w-[560px] shadow-2xl overflow-hidden flex flex-col" role="dialog" aria-modal="true" aria-labelledby="ytModalTitle">
       <div class="px-4 py-3 bg-[rgb(var(--n-14171f))] border-b border-[rgb(var(--n-262c3a))] flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
-          <h3 id="ytModalTitle" class="text-sm font-bold text-slate-100">YouTubeのコメントで鳴らす</h3>
+          <h3 id="ytModalTitle" class="text-sm font-bold text-slate-100">コメントで鳴らす</h3>
           <button type="button" class="help-btn" data-help="yt" title="使い方" aria-label="使い方">?</button>
-          <span id="ytStatusBadge" class="obs-status ml-1">OFF</span>
         </div>
         <button id="btnYtClose" type="button" class="text-slate-400 hover:text-slate-50 p-1 rounded-lg hover:bg-slate-800" aria-label="閉じる">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
       <div class="settings-body p-4 space-y-3 text-xs text-slate-300">
-        <div class="set-card space-y-2">
+        <!-- Twitch：チャンネル名だけでつながる（APIキーいらない） -->
+        <div class="set-card space-y-2 chat-tw">
+          <div class="flex items-center gap-2"><span class="chat-src chat-src-tw">Twitch</span><span id="twStatusBadge" class="obs-status">OFF</span></div>
+          <label class="block font-bold text-slate-200" for="twChannel">チャンネル名</label>
+          <div class="flex gap-2">
+            <input id="twChannel" class="obs-input flex-1 min-w-0" type="text" placeholder="例：my_channel（twitch.tv/… のURLでもOK）" autocomplete="off" spellcheck="false" autocapitalize="off">
+            <button id="btnTwConnect" type="button" class="obs-btn">つなぐ</button>
+          </div>
+          <p id="twMessage" class="text-[11px] leading-relaxed text-slate-400"></p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">APIキーはいりません。配信していないときも読めるので、自分のチャットに書き込んで試せます</p>
+        </div>
+
+        <!-- YouTube：ライブのURL＋APIキー -->
+        <div class="set-card space-y-2 chat-yt">
+          <div class="flex items-center gap-2"><span class="chat-src chat-src-yt">YouTube</span><span id="ytStatusBadge" class="obs-status">OFF</span></div>
           <label class="block font-bold text-slate-200" for="ytUrl">ライブのURL</label>
           <div class="flex gap-2">
             <input id="ytUrl" class="obs-input flex-1 min-w-0" type="url" placeholder="https://www.youtube.com/live/… または watch?v=…" autocomplete="off" spellcheck="false">
             <button id="btnYtConnect" type="button" class="obs-btn">つなぐ</button>
           </div>
           <p id="ytMessage" class="text-[11px] leading-relaxed text-slate-400"></p>
-        </div>
-
-        <div class="set-card space-y-2">
-          <label class="block font-bold text-slate-200" for="ytApiKey">APIキー（YouTube Data API v3）</label>
+          <label class="block font-bold text-slate-200 pt-1" for="ytApiKey">APIキー（YouTube Data API v3）</label>
           <div class="flex gap-2">
             <input id="ytApiKey" class="obs-input flex-1 min-w-0" type="password" placeholder="Google Cloud で作ったキーを貼り付け" autocomplete="off" spellcheck="false">
             <button id="btnYtKeyShow" type="button" class="obs-btn">表示</button>
           </div>
           <p class="text-[11px] text-slate-500 leading-relaxed">この端末だけに保存します（Googleドライブには送りません）。作り方は「?」の使い方にあります</p>
-        </div>
-
-        <div class="set-card space-y-2">
-          <div class="font-bold text-slate-200">鳴らし方</div>
           <label class="obs-row justify-between">
             <span>読みに行く間隔</span>
             <select id="ytInterval" class="obs-input w-auto"></select>
           </label>
           <p id="ytQuotaNote" class="text-[11px] text-slate-500 leading-relaxed"></p>
+        </div>
+
+        <div class="set-card space-y-2">
+          <div class="font-bold text-slate-200">鳴らし方（YouTube・Twitch 共通）</div>
           <label class="obs-row justify-between">
             <span>同じパッドは、鳴ったあと</span>
             <select id="ytPadCooldown" class="obs-input w-auto"></select>
@@ -3297,7 +3321,7 @@
     const YT_PAD_COOLDOWNS = [0, 3, 5, 10, 30];
     const YT_USER_COOLDOWNS = [0, 5, 10, 30, 60];
     function createDefaultYtChat() {
-      return { apiKey: '', url: '', interval: 6, padCooldown: 5, userCooldown: 10 };
+      return { apiKey: '', url: '', interval: 6, padCooldown: 5, userCooldown: 10, twChannel: '' };
     }
     function normalizeYtChat(o) {
       const d = createDefaultYtChat();
@@ -3308,7 +3332,8 @@
         url: typeof x.url === 'string' ? x.url : '',
         interval: pick(x.interval, YT_INTERVALS, d.interval),
         padCooldown: pick(x.padCooldown, YT_PAD_COOLDOWNS, d.padCooldown),
-        userCooldown: pick(x.userCooldown, YT_USER_COOLDOWNS, d.userCooldown)
+        userCooldown: pick(x.userCooldown, YT_USER_COOLDOWNS, d.userCooldown),
+        twChannel: typeof x.twChannel === 'string' ? x.twChannel.trim() : ''   // Twitch のチャンネル名（入れたまま）
       };
     }
 
@@ -5804,28 +5829,37 @@ registerProcessor('livepad-rec', LivepadRec);
 
     const HELP_DOCS = {
       yt: {
-        title: 'YouTubeのコメントで鳴らす',
-        intro: 'YouTubeライブのコメントが、パッドの名前と同じだったら、そのパッドを鳴らします。視聴者が「拍手」とコメントすると、拍手の音が鳴る、という使い方です。右上の <b>YT</b> ボタンから設定します。コメントは数秒おきに読みに行くので、コメントから音が鳴るまで数秒かかります。',
+        title: 'コメントで鳴らす（YouTube・Twitch）',
+        intro: 'YouTubeライブや Twitch のコメントが、パッドの名前と同じだったら、そのパッドを鳴らします。視聴者が「拍手」とコメントすると、拍手の音が鳴る、という使い方です。右上の <b>CHAT</b> ボタンから設定します。YouTube と Twitch に同時につなぐこともできます。',
         sections: [
           { name: '鳴る条件', text: [
-            'パッド編集（✎）で<b>「YouTubeのコメントで鳴らす」</b>をオンにしたパッドだけが鳴ります（最初は全部オフ）。オンのパッドには赤い <b>CHAT</b> の印が付きます',
+            'パッド編集（✎）で<b>「コメントで鳴らす」</b>をオンにしたパッドだけが鳴ります（最初は全部オフ）。オンのパッドには赤い <b>CHAT</b> の印が付きます',
             'コメント全体がパッドの名前と同じとき鳴ります。空白・全角半角・大文字小文字・「！」などの記号・絵文字・最後の「ｗ」は無視します（「拍手！」「拍手ｗ」は鳴り、「拍手したい」は鳴りません）',
             '1回だけ鳴らします（GATE・TOGGLE のパッドも繰り返しません）。OBS ACTION は動かしません',
             '連打の対策：同じパッドは鳴ったあと数秒、同じ人のコメントは数秒あけます（秒数は変えられます）',
-            'つなぐ前に書かれたコメントでは鳴りません'
+            'つなぐ前に書かれたコメントでは鳴りません',
+            '「同じパッドは何秒あける」「同じ人は何秒あける」は、YouTube と Twitch で共通です'
           ] },
-          { name: 'APIキーを作る（最初の1回）', text: [
+          { name: 'Twitch のつなぎ方', text: [
+            'CHAT の画面の Twitch の欄に、<b>チャンネル名</b>（twitch.tv/ のあとの部分）を入れて「つなぐ」を押します。twitch.tv のURLをそのまま貼ってもかまいません',
+            'APIキーや1日の上限はありません。コメントはすぐに届くので、ほぼ待たずに鳴ります',
+            '配信していないときもチャットは読めます。配信の前に、自分のチャットに パッドの名前を書き込んで試せます',
+            '回線が切れたときは、自動でつなぎ直します',
+            'Twitch のコメントは、ログインせずに見るだけの方法で読んでいます（書き込みはしません）。Twitch の仕組みが変わると、読めなくなることがあります'
+          ] },
+          { name: 'YouTube：APIキーを作る（最初の1回）', text: [
             '<b>Google Cloud コンソール</b>（console.cloud.google.com）を開き、上でプロジェクトを選びます（Googleログイン用に作ったものでかまいません）',
             '「APIとサービス」→「ライブラリ」で <b>YouTube Data API v3</b> を探して「有効にする」を押します',
             '「APIとサービス」→「認証情報」→「認証情報を作成」→「APIキー」を押すと、キーができます',
             'キーの制限で、ウェブサイトに <b>https://chiyabeniwakare.github.io/*</b>、APIに <b>YouTube Data API v3</b> だけを選んでおくと安心です',
-            'できたキーをコピーして、YT の画面の「APIキー」に貼り付けます。キーはこの端末だけに保存します'
+            'できたキーをコピーして、CHAT の画面の YouTube の欄の「APIキー」に貼り付けます。キーはこの端末だけに保存します'
           ] },
-          { name: 'つなぎ方', text: [
-            '配信が始まってから、YT の画面にライブのURL（youtube.com/live/… や watch?v=… など）を貼って「つなぐ」を押します',
-            'つながると、右上の YT ボタンの点が赤くなります。配信が終わると、自動で読むのをやめます'
+          { name: 'YouTube のつなぎ方', text: [
+            '配信が始まってから、CHAT の画面の YouTube の欄にライブのURL（youtube.com/live/… や watch?v=… など）を貼って「つなぐ」を押します',
+            'つながると、右上の CHAT ボタンの点が赤くなります。配信が終わると、自動で読むのをやめます',
+            'YouTube はコメントを数秒おきに読みに行くので、コメントから音が鳴るまで数秒かかります'
           ] },
-          { name: '1日の上限', text: [
+          { name: 'YouTube：1日の上限', text: [
             'APIキーごとに、1日 10,000 ユニットまで使えます。コメントを1回読むと 5 ユニットです',
             '「読みに行く間隔」を長くすると、遅れは増えますが、長い時間読めます（4秒ごとで約2.2時間、6秒ごとで約3.3時間、10秒ごとで約5.6時間、15秒ごとで約8.3時間）',
             '上限に達したら、日本時間の17時（夏時間の間は16時）に戻ります'
@@ -6101,7 +6135,7 @@ registerProcessor('livepad-rec', LivepadRec);
         ['btnWakeLock', 'WAKE', '画面が消えないようにする'],
         ['btnPerfLock', 'LOCK', '配信中の誤操作を防ぐ'],
         ['btnAccount', 'LOGIN', 'Googleドライブに保存する'],
-        ['btnYtPill', 'YT', 'YouTubeのコメントでパッドを鳴らす'],
+        ['btnYtPill', 'CHAT', 'YouTube・Twitchのコメントでパッドを鳴らす'],
         ['btnObsPill', 'OBS', 'OBS連携'],
         ['btnOpenSettings', '⚙', '設定']
       ] },
@@ -10414,8 +10448,10 @@ registerProcessor('livepad-rec', LivepadRec);
     const YT_API = 'https://www.googleapis.com/youtube/v3';
     const yt = {
       status: 'off', message: '', videoId: '', title: '', liveChatId: '', pageToken: '', primed: false,
-      timer: 0, abort: null, lastReadAt: 0, padLast: new Map(), userLast: new Map(), log: []
+      timer: 0, abort: null, lastReadAt: 0
     };
+    // YouTube と Twitch で共通：連打よけ（パッドごと・人ごとに最後に鳴らした時刻）と、最近鳴らした記録
+    const chat = { padLast: new Map(), userLast: new Map(), log: [] };
 
     /** URL（watch?v= ／ youtu.be ／ /live/ ／ /shorts/ ／ Studio）か、動画IDそのものから、動画IDを取り出す */
     function ytVideoId(text) {
@@ -10518,8 +10554,6 @@ registerProcessor('livepad-rec', LivepadRec);
         yt.pageToken = '';
         yt.primed = false;
         yt.lastReadAt = 0;
-        yt.padLast.clear();
-        yt.userLast.clear();
         ytSet('on', `「${yt.title}」のコメントを読んでいます`);
         ytPoll();
       } catch (err) {
@@ -10561,56 +10595,224 @@ registerProcessor('livepad-rec', LivepadRec);
       }
     }
 
-    /** 1件のコメント：パッドの名前と同じなら鳴らす（連打は鳴らさない） */
+    /** YouTube のコメント1件 */
     function ytOnMessage(m) {
       const sn = m.snippet || {};
       const au = m.authorDetails || {};
       const text = (sn.textMessageDetails && sn.textMessageDetails.messageText)
         || (sn.superChatDetails && sn.superChatDetails.userComment)
         || sn.displayMessage || '';
+      chatOnComment('yt', text, sn.authorChannelId || au.channelId || au.displayName || '', au.displayName);
+    }
+
+    /** コメント1件（YouTube・Twitch 共通）：パッドの名前と同じなら鳴らす（連打は鳴らさない）
+        src：'yt'／'tw'、who：人を見分ける ID、name：表示名 */
+    function chatOnComment(src, text, who, name) {
       if (!text) return;
       const pad = ytFindPad(text);
       if (!pad) return;
       const now = Date.now();
-      if (now - (yt.padLast.get(pad.id) || 0) < state.ytChat.padCooldown * 1000) return;
-      const who = sn.authorChannelId || au.channelId || au.displayName || '';
-      if (who && now - (yt.userLast.get(who) || 0) < state.ytChat.userCooldown * 1000) return;
-      yt.padLast.set(pad.id, now);
-      if (who) yt.userLast.set(who, now);
+      if (now - (chat.padLast.get(pad.id) || 0) < state.ytChat.padCooldown * 1000) return;
+      const key = who ? `${src}:${who}` : '';
+      if (key && now - (chat.userLast.get(key) || 0) < state.ytChat.userCooldown * 1000) return;
+      chat.padLast.set(pad.id, now);
+      if (key) chat.userLast.set(key, now);
       // コメントでは1回だけ鳴らす（GATE・TOGGLE も繰り返さない）
       audioEngine.triggerPadDown({ ...pad, mode: '1-SHOT', retrigger: pad.mode === '1-SHOT' ? pad.retrigger : 'CUT' });
-      const name = au.displayName || '視聴者';
-      yt.log.unshift({ at: now, pad: pad.name, who: name });
-      yt.log.length = Math.min(yt.log.length, 8);
-      showToast(`コメント「${pad.name}」で鳴らしました（${name}）`);
+      const nm = name || '視聴者';
+      chat.log.unshift({ at: now, pad: pad.name, who: nm, src });
+      chat.log.length = Math.min(chat.log.length, 8);
+      showToast(`コメント「${pad.name}」で鳴らしました（${src === 'tw' ? 'Twitch' : 'YouTube'}・${nm}）`);
       renderYt();
     }
 
+    // =========================================================================
+    // Twitch のコメントで鳴らす：ログインせずに見るだけでつなぐ（justinfan＋数字。APIキー・上限なし）
+    //   wss://irc-ws.chat.twitch.tv:443 に入り、ROOMSTATE が来たら入れた合図。PING には PONG を返す
+    // =========================================================================
+    const TW_IRC_URL = 'wss://irc-ws.chat.twitch.tv:443';
+    const tw = {
+      status: 'off', message: '', channel: '', ws: null, count: 0,
+      joinTimer: 0, retryTimer: 0, retries: 0, wanted: false
+    };
+
+    /** 入力（チャンネル名・#名前・@名前・twitch.tv/名前 のURL）から、チャンネル名を取り出す */
+    function twChannelName(text) {
+      let t = String(text || '').trim();
+      if (/twitch\.tv/i.test(t)) {
+        try { t = new URL(/^https?:\/\//i.test(t) ? t : `https://${t}`).pathname.split('/').filter(Boolean)[0] || ''; } catch (err) { t = ''; }
+      }
+      t = t.replace(/^[#@]/, '').toLowerCase();
+      return /^[a-z0-9_]{3,25}$/.test(t) ? t : '';
+    }
+
+    /** IRC の1行を分ける：@タグ :送り主 コマンド 引数 :本文 */
+    function twParse(line) {
+      let rest = line;
+      const tags = {};
+      if (rest[0] === '@') {
+        const i = rest.indexOf(' ');
+        rest.slice(1, i).split(';').forEach((kv) => {
+          const j = kv.indexOf('=');
+          tags[j < 0 ? kv : kv.slice(0, j)] = j < 0 ? '' : kv.slice(j + 1).replace(/\\s/g, ' ').replace(/\\:/g, ';').replace(/\\\\/g, '\\');
+        });
+        rest = rest.slice(i + 1);
+      }
+      if (rest[0] === ':') rest = rest.slice(rest.indexOf(' ') + 1);
+      const ti = rest.indexOf(' :');
+      const trailing = ti >= 0 ? rest.slice(ti + 2) : '';
+      const head = (ti >= 0 ? rest.slice(0, ti) : rest).split(' ').filter(Boolean);
+      return { tags, command: head[0] || '', params: head.slice(1), trailing };
+    }
+
+    function twSet(status, message) {
+      tw.status = status;
+      tw.message = message;
+      renderYt();
+    }
+
+    function twReadingText() {
+      return `${tw.channel} のチャットを読んでいます（受け取ったコメント ${tw.count}件）`;
+    }
+
+    function twClose() {
+      clearTimeout(tw.joinTimer);
+      clearTimeout(tw.retryTimer);
+      tw.joinTimer = 0;
+      tw.retryTimer = 0;
+      const ws = tw.ws;
+      tw.ws = null;
+      if (ws) {
+        ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+        try { ws.close(); } catch (err) { /* もう閉じている */ }
+      }
+    }
+
+    function twStop(message = '') {
+      tw.wanted = false;
+      twClose();
+      twSet('off', message);
+    }
+
+    function twConnect() {
+      twStop();
+      const name = twChannelName(state.ytChat.twChannel);
+      if (!name) { twSet('error', 'チャンネル名を入れてください（英数字と _ の 3〜25文字。例：my_channel）'); return; }
+      tw.channel = name;
+      tw.count = 0;
+      tw.retries = 0;
+      tw.wanted = true;
+      twOpen();
+    }
+
+    function twOpen() {
+      twClose();
+      twSet('connecting', tw.retries ? 'つなぎ直しています…' : 'Twitch につないでいます…');
+      let ws;
+      try { ws = new WebSocket(TW_IRC_URL); } catch (err) { twRetry(); return; }
+      tw.ws = ws;
+      ws.onopen = () => {
+        ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
+        ws.send('PASS SCHMOOPIIE');
+        ws.send(`NICK justinfan${10000 + Math.floor(Math.random() * 80000)}`);
+        ws.send(`JOIN #${tw.channel}`);
+        // 入れた合図（ROOMSTATE）が来ない＝そのチャンネルがない
+        tw.joinTimer = setTimeout(() => {
+          if (tw.status === 'on') return;
+          twStop();
+          twSet('error', `チャンネル「${tw.channel}」が見つかりません。名前を確かめてください`);
+        }, 10000);
+      };
+      ws.onmessage = (ev) => String(ev.data || '').split('\r\n').forEach((line) => { if (line) twOnLine(line); });
+      ws.onclose = () => { if (tw.ws === ws) twRetry(); };
+      ws.onerror = () => { /* このあと onclose が来るので、そこでつなぎ直す */ };
+    }
+
+    /** 切れたとき：2・4・8・16・30秒…あけて、つなぎ直す */
+    function twRetry() {
+      if (!tw.wanted) return;
+      twClose();
+      const wait = Math.min(30, 2 ** Math.min(tw.retries + 1, 5));
+      tw.retries++;
+      twSet('connecting', `切れました。${wait}秒後につなぎ直します`);
+      tw.retryTimer = setTimeout(() => { if (tw.wanted) twOpen(); }, wait * 1000);
+    }
+
+    function twOnLine(line) {
+      const m = twParse(line);
+      switch (m.command) {
+        case 'PING':
+          if (tw.ws) tw.ws.send(`PONG :${m.trailing || 'tmi.twitch.tv'}`);
+          break;
+        case 'ROOMSTATE':
+          if ((m.params[0] || '').toLowerCase() !== `#${tw.channel}`) break;
+          clearTimeout(tw.joinTimer);
+          tw.joinTimer = 0;
+          tw.retries = 0;
+          twSet('on', twReadingText());
+          break;
+        case 'PRIVMSG': {
+          if ((m.params[0] || '').toLowerCase() !== `#${tw.channel}`) break;
+          let text = m.trailing;
+          const act = /^\u0001ACTION (.*)\u0001$/.exec(text);   // /me のコメント
+          if (act) text = act[1];
+          tw.count++;
+          if (tw.status === 'on') tw.message = twReadingText();
+          chatOnComment('tw', text, m.tags['user-id'] || m.tags['display-name'] || '', m.tags['display-name'] || '');
+          if (!$('ytModalBackdrop').classList.contains('hidden')) renderYt();
+          break;
+        }
+        case 'RECONNECT':   // Twitch 側の入れ替え：すぐにつなぎ直す
+          tw.retries = 0;
+          twClose();
+          if (tw.wanted) tw.retryTimer = setTimeout(twOpen, 500);
+          break;
+        case 'NOTICE': {
+          const id = m.tags['msg-id'] || '';
+          if (/Login unsuccessful|Login authentication failed/i.test(m.trailing)) { twStop(); twSet('error', 'Twitch に入れませんでした。少したってからもう一度「つなぐ」を押してください'); }
+          else if (/msg_channel_suspended|tos_ban/.test(id)) { twStop(); twSet('error', `チャンネル「${tw.channel}」は今使えない状態です`); }
+          break;
+        }
+        default:
+          break;
+      }
+    }
+
     function renderYt() {
+      const sts = [yt.status, tw.status];
       const pill = $('btnYtPill');
       if (pill) {
-        pill.classList.toggle('is-live', yt.status === 'on');
-        pill.classList.toggle('is-warn', yt.status === 'connecting');
-        pill.classList.toggle('is-err', yt.status === 'error');
-        pill.title = yt.status === 'on' ? `YouTubeのコメントを読んでいます：${yt.title}` : 'YouTubeのコメントで鳴らす';
+        pill.classList.toggle('is-live', sts.includes('on'));
+        pill.classList.toggle('is-warn', !sts.includes('on') && sts.includes('connecting'));
+        pill.classList.toggle('is-err', !sts.includes('on') && !sts.includes('connecting') && sts.includes('error'));
+        const live = [yt.status === 'on' ? `YouTube：${yt.title}` : '', tw.status === 'on' ? `Twitch：${tw.channel}` : ''].filter(Boolean);
+        pill.title = live.length ? `コメントを読んでいます（${live.join('／')}）` : 'コメントで鳴らす（YouTube・Twitch）';
       }
       const badge = $('ytStatusBadge');
       if (!badge) return;
-      badge.textContent = { on: 'ON', connecting: '…', error: 'ERROR', off: 'OFF' }[yt.status] || 'OFF';
-      badge.className = `obs-status ml-1${yt.status === 'on' ? ' is-connected' : yt.status === 'connecting' ? ' is-connecting' : yt.status === 'error' ? ' is-error' : ''}`;
+      const paintBadge = (el, st) => {
+        el.textContent = { on: 'ON', connecting: '…', error: 'ERROR', off: 'OFF' }[st] || 'OFF';
+        el.className = `obs-status${st === 'on' ? ' is-connected' : st === 'connecting' ? ' is-connecting' : st === 'error' ? ' is-error' : ''}`;
+      };
+      paintBadge(badge, yt.status);
+      paintBadge($('twStatusBadge'), tw.status);
       const msg = $('ytMessage');
       const ago = yt.lastReadAt ? Math.round((Date.now() - yt.lastReadAt) / 1000) : null;
       msg.textContent = yt.message + (yt.status === 'on' && ago !== null ? `（${ago}秒前に読みました）` : '');
       msg.classList.toggle('text-red-300', yt.status === 'error');
       $('btnYtConnect').textContent = yt.status === 'on' || yt.status === 'connecting' ? 'やめる' : 'つなぐ';
+      const tmsg = $('twMessage');
+      tmsg.textContent = tw.message;
+      tmsg.classList.toggle('text-red-300', tw.status === 'error');
+      $('btnTwConnect').textContent = tw.status === 'on' || tw.status === 'connecting' ? 'やめる' : 'つなぐ';
       const pads = ytCommentPads();
       $('ytPadsNote').innerHTML = pads.length
-        ? `パッド編集で「YouTubeのコメントで鳴らす」をオンにしたパッドだけ鳴ります。今オン：${pads.slice(0, 8).map(p => `<b class="text-slate-300">${escapeHtml(p.name)}</b>`).join('、')}${pads.length > 8 ? ` ほか${pads.length - 8}個` : ''}`
-        : '<span class="text-amber-300">まだ鳴らせるパッドがありません。パッド編集（✎）で「YouTubeのコメントで鳴らす」をオンにしてください</span>';
+        ? `パッド編集で「コメントで鳴らす」をオンにしたパッドだけ鳴ります。今オン：${pads.slice(0, 8).map(p => `<b class="text-slate-300">${escapeHtml(p.name)}</b>`).join('、')}${pads.length > 8 ? ` ほか${pads.length - 8}個` : ''}`
+        : '<span class="text-amber-300">まだ鳴らせるパッドがありません。パッド編集（✎）で「コメントで鳴らす」をオンにしてください</span>';
       const hours = (10000 / (5 * 3600 / state.ytChat.interval)).toFixed(1);
       $('ytQuotaNote').textContent = `この間隔なら、1日あたり約${hours}時間まで読めます（APIキーごとに1日 10,000 ユニット）。YouTubeがもっと待つよう言ってきたときは、それに従います`;
-      $('ytLog').innerHTML = yt.log.length
-        ? yt.log.map(l => `<li><span>${new Date(l.at).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span><span><b>${escapeHtml(l.pad)}</b> ← ${escapeHtml(l.who)}</span></li>`).join('')
+      $('ytLog').innerHTML = chat.log.length
+        ? chat.log.map(l => `<li><span>${new Date(l.at).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span><span><span class="chat-src chat-src-${l.src}">${l.src === 'tw' ? 'Twitch' : 'YouTube'}</span><b>${escapeHtml(l.pad)}</b> ← ${escapeHtml(l.who)}</span></li>`).join('')
         : '<li class="text-slate-500">まだありません</li>';
     }
 
@@ -10618,6 +10820,7 @@ registerProcessor('livepad-rec', LivepadRec);
       const s = state.ytChat;
       $('ytUrl').value = s.url;
       $('ytApiKey').value = s.apiKey;
+      $('twChannel').value = s.twChannel;
       const fill = (id, list, value, label) => {
         $(id).innerHTML = list.map(v => `<option value="${v}"${v === value ? ' selected' : ''}>${label(v)}</option>`).join('');
       };
@@ -10651,6 +10854,13 @@ registerProcessor('livepad-rec', LivepadRec);
         state.ytChat.apiKey = $('ytApiKey').value.trim();
         save();
         ytConnect();
+      });
+      $('twChannel').addEventListener('change', (e) => { state.ytChat.twChannel = e.target.value.trim(); save(); });
+      $('btnTwConnect').addEventListener('click', () => {
+        if (tw.status === 'on' || tw.status === 'connecting') { twStop('やめました'); return; }
+        state.ytChat.twChannel = $('twChannel').value.trim();
+        save();
+        twConnect();
       });
       $('ytInterval').addEventListener('change', (e) => { state.ytChat.interval = Number(e.target.value); save(); renderYt(); });
       $('ytPadCooldown').addEventListener('change', (e) => { state.ytChat.padCooldown = Number(e.target.value); save(); });
