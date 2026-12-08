@@ -450,12 +450,12 @@
       row-gap: 5px;
       justify-items: center;
       align-items: center;
-      grid-template-rows: auto 150px auto;
+      grid-template-rows: auto 150px auto auto;
     }
-    #panel-mixer.is-floating .mixer-grid { grid-template-rows: auto minmax(80px, 1fr) auto; }
+    #panel-mixer.is-floating .mixer-grid { grid-template-rows: auto minmax(80px, 1fr) auto auto; }
     .mixer-actions {
       grid-column: 5;
-      grid-row: 1 / span 3;
+      grid-row: 1 / span 4;
       align-self: end;   /* PANIC STOP・DUCK は下に寄せる */
       width: 100%;
       display: flex;
@@ -590,6 +590,45 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,.7);
     }
     .vfader.is-dragging .vfader-thumb { filter: brightness(1.15); }
+
+    /* MIXER の左右（PAN）：つまみに今の値（C・L30・R100）を書く。真ん中以外はつまみが黄色になる */
+    .mixer-pan {
+      --p: 0;
+      grid-row: 4;
+      position: relative;
+      width: 100%;
+      max-width: 64px;
+      height: 22px;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+    .mixer-pan:focus-visible { outline: 2px solid rgb(var(--ac-400)); outline-offset: 2px; border-radius: 6px; }
+    .mixer-pan::before {   /* 溝 */
+      content: ''; position: absolute; left: 2px; right: 2px; top: 50%; height: 3px; margin-top: -1.5px;
+      border-radius: 2px; background: rgb(var(--n-2a3242));
+    }
+    .mixer-pan::after {    /* 真ん中の目印 */
+      content: ''; position: absolute; left: 50%; top: 2px; bottom: 2px; width: 1px; margin-left: -.5px; background: rgb(var(--n-64748b));
+    }
+    .mixer-pan-thumb {
+      position: absolute; top: 50%; z-index: 1;
+      left: calc((100% - 32px) * (var(--p) + 1) / 2);
+      width: 32px; height: 20px; margin-top: -10px;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; letter-spacing: -.02em;
+      color: rgb(var(--n-0f1218));
+      background: linear-gradient(180deg, rgb(var(--n-e2e8f0)) 0%, rgb(var(--n-94a3b8)) 100%);
+      border: 1px solid rgb(var(--n-475569));
+      box-shadow: 0 1px 4px rgba(0,0,0,.5);
+    }
+    .mixer-pan.is-off-center .mixer-pan-thumb {
+      color: #1a1205; border-color: #fde68a;
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+      box-shadow: 0 0 10px rgba(245,158,11,.45);
+    }
+    .mixer-pan.is-dragging .mixer-pan-thumb { filter: brightness(1.12); }
+    @media (pointer: coarse) { .mixer-pan { height: 26px; } .mixer-pan-thumb { height: 24px; margin-top: -12px; } }
 
     .vmeter-box { display: flex; gap: 4px; height: 100%; padding: 8px 0; }
     .vmeter {
@@ -1133,7 +1172,7 @@
     .eq-knob.is-dragging .knob-body { fill: #283041; }
 
     /* ===== レイアウト：右下の段（FX PAD ＋ MIXER）と、狭い画面のタブ表示 ===== */
-    #deviceShell.is-compact #panel-mixer .mixer-grid { grid-template-rows: auto minmax(80px, 1fr) auto; }
+    #deviceShell.is-compact #panel-mixer .mixer-grid { grid-template-rows: auto minmax(80px, 1fr) auto auto; }
 
     /* ===== タイル型レイアウト（広い画面）：画面を区切って各DECKを並べる ===== */
     .tile-root { flex: 1; min-width: 0; min-height: 0; display: flex; padding: 10px; overflow: auto; background: rgb(var(--n-0f1115)); }
@@ -1148,7 +1187,7 @@
     .tile-leaf > .dock-slot > .deck-panel:not(.is-floating) { position: relative; z-index: 0; flex: 1 1 auto; min-height: 0; min-width: 0; }
     .tile-leaf .slot-placeholder { flex: 1 1 auto !important; height: auto !important; }
     .tile-leaf #panel-eq .eq-curve-box { flex: 1; min-height: 50px; }
-    .tile-leaf #panel-mixer .mixer-grid { grid-template-rows: auto minmax(80px, 1fr) auto; }
+    .tile-leaf #panel-mixer .mixer-grid { grid-template-rows: auto minmax(80px, 1fr) auto auto; }
     /* 区切り線：ふだんはただのすき間。LAYOUT編集中はドラッグで大きさを変えられる */
     .tile-divider { position: relative; flex: 0 0 8px; }
     .tile-divider::after {
@@ -2318,6 +2357,10 @@
                 <span id="monitorValue" class="strip-value obs-only text-violet-300">0dB</span>
                 <span class="strip-value text-slate-500">OUT</span>
 
+                <!-- 左右（PAN）：SE・BGM の % の下。真ん中でカチッと止まり、ダブルタップで真ん中に戻る -->
+                <div id="panSe" class="mixer-pan" style="grid-column: 1" aria-label="SEの左右（PAN）"></div>
+                <div id="panBgm" class="mixer-pan" style="grid-column: 2" aria-label="BGMの左右（PAN）"></div>
+
                 <!-- 右側：PANIC STOP（上）と DUCK（下）。押しやすい正方形ボタン -->
                 <div class="mixer-actions">
                   <button id="btnPanicStop" type="button" title="全SE・BGMを即フェード停止 [Esc]" class="panic-btn square-btn border border-red-400/40 cursor-pointer">
@@ -3326,6 +3369,8 @@
       activeBankIndex: 0,
       masterVolume: 0.50,
       seVolume: 1.0,          // MIXERのSEフェーダー（全SE共通の音量）
+      sePan: 0,               // MIXERのSEの左右（−1＝左〜0＝真ん中〜1＝右）。FX PADのあとでかかる
+      bgmPan: 0,              // MIXERのBGMの左右
       duckAmount: 0.8,        // 手動DUCKの下げ幅（今のBGM音量の何倍にするか）
       autoDuckLevel: AUTO_DUCK_LEVEL,   // AUTO DUCKING の下げ幅（SE中のBGM音量の何倍にするか）
       autoDuckRelease: 'normal',        // AUTO DUCKING で戻る速さ：fast / normal / slow
@@ -3409,6 +3454,8 @@
             masterVolume: state.masterVolume,
             seVolume: state.seVolume,
             bgmVolume: state.bgm.volume,
+            sePan: state.sePan,
+            bgmPan: state.bgmPan,
             bgmRepeat: state.bgm.repeat,
             bgmCrossfade: state.bgm.crossfade,
             bgmXfadeSec: state.bgm.xfadeSec,
@@ -5895,6 +5942,13 @@ registerProcessor('livepad-rec', LivepadRec);
             '上下にドラッグ（PCはホイールでも）。ダブルクリックで初期値（SE 100%・BGM 70%・MASTER 50%）に戻ります',
             '<b>L / R</b> は出ている音の大きさ。<b>PEAK</b> は音割れ寸前のときに赤く光ります'
           ] },
+          { name: 'PAN（左右）', text: [
+            'SE と BGM の % の下にあるつまみで、音を左右に寄せます。横にドラッグ（PCはホイールでも）。つまみに今の位置（<b>C</b>＝真ん中、<b>L30</b>＝左に30、<b>R100</b>＝右いっぱい）が出ます',
+            '真ん中の近くではカチッと真ん中に止まります。真ん中以外のときは、つまみが<b>黄色</b>になります（配信中の戻し忘れに気づけるように）',
+            'つまみを<b>ダブルタップ</b>（PCはダブルクリック）すると真ん中に戻ります',
+            'FX PAD のあと、MASTER の手前でかかります。FX PAD の <b>PAN（AUTO）</b> で揺らしている音を右へ寄せると、真ん中〜右の間で揺れるようになります（寄せるほど揺れ幅は狭くなり、右いっぱいでは揺れずに右から聞こえます）',
+            '左右2つのスピーカーやイヤホンで聞いたときに分かる効果です'
+          ] },
           { name: 'SIGNAL FLOW', fig: 'flow', text: '音はこの順に流れます。DUCK（AUTO DUCKINGとDUCKボタン）・EQ・PITCH DECK（TEMPO・KEY）はBGMだけにかかります。FX PADは、FXごとに BGM・ALL・SE のどれにかけるかを選べます。' },
           { name: 'MON：返し（PC・OBS連携）', text: '自分のヘッドホンやスピーカーに聞こえる LIVEPAD の音だけを下げます。下げたぶん OBS の「LIVEPAD DECK Audio」を同じだけ上げるので、<b>配信の音量は変わりません</b>。OBSにつないで「LIVEPAD DECK Audio」があるときに使えます（−26dBまで）。ダブルクリックで 0dB に戻ります。' },
           { name: 'DUCK', fig: 'duck', text: '押している間だけ、BGMを今の音量の80%に下げます（下げ幅は設定の「DUCKボタン」で変えられます）。離すと元に戻ります。' },
@@ -6921,6 +6975,8 @@ registerProcessor('livepad-rec', LivepadRec);
         masterVolume: state.masterVolume,
         seVolume: state.seVolume,
         bgmVolume: state.bgm.volume,
+        sePan: state.sePan,
+        bgmPan: state.bgmPan,
         bgmRepeat: state.bgm.repeat,
         bgmCrossfade: state.bgm.crossfade,
         bgmXfadeSec: state.bgm.xfadeSec,
@@ -6948,6 +7004,8 @@ registerProcessor('livepad-rec', LivepadRec);
       if (typeof d.masterVolume === 'number') state.masterVolume = d.masterVolume;
       if (typeof d.seVolume === 'number') state.seVolume = d.seVolume;
       if (typeof d.bgmVolume === 'number') state.bgm.volume = d.bgmVolume;
+      if (typeof d.sePan === 'number') state.sePan = normalizePan(d.sePan);
+      if (typeof d.bgmPan === 'number') state.bgmPan = normalizePan(d.bgmPan);
       if (REPEAT_ORDER.includes(d.bgmRepeat)) state.bgm.repeat = d.bgmRepeat;
       if (typeof d.bgmCrossfade === 'boolean') state.bgm.crossfade = d.bgmCrossfade;
       if (typeof d.bgmXfadeSec === 'number') state.bgm.xfadeSec = normalizeXfadeSec(d.bgmXfadeSec);
@@ -7113,6 +7171,13 @@ registerProcessor('livepad-rec', LivepadRec);
       setSeVolume(val) {
         if (!this.ctx || !this.seMasterGain) return;
         this.seMasterGain.gain.setTargetAtTime(0.95 * val, this.ctx.currentTime, 0.02);
+      }
+
+      /** MIXER の左右（ch：'se'／'bgm'、v：−1＝左〜1＝右） */
+      setPan(ch, v) {
+        const n = ch === 'se' ? this.sePanner : this.bgmPanner;
+        if (!this.ctx || !n) return;
+        n.pan.setTargetAtTime(v, this.ctx.currentTime, 0.02);
       }
 
       /** 手動DUCK：ONなら BGM を「今の音量 × 下げ幅」に、OFFなら元に戻す（なめらかに） */
@@ -7324,14 +7389,21 @@ registerProcessor('livepad-rec', LivepadRec);
         FX_ORDER.forEach(k => {
           ['bgm', 'se'].forEach(c => { if (FX_KIND[k] === 'send') fx.chains[c].stages[k].wet.gain.value = state.fx.depth; });
         });
+        // MIXER の PAN（BGM・SE の左右）は FX PAD のあと、MASTER の手前。FX の AUTO PAN で揺らした音を片側へ寄せられる
+        this.bgmPanner = ctx.createStereoPanner();
+        this.sePanner = ctx.createStereoPanner();
+        this.bgmPanner.pan.value = state.bgmPan;
+        this.sePanner.pan.value = state.sePan;
         this.bgmVolumeGain.connect(fx.chains.bgm.in);
-        fx.chains.bgm.out.connect(this.mainGain);
+        fx.chains.bgm.out.connect(this.bgmPanner);
+        this.bgmPanner.connect(this.mainGain);
         this.seMasterGain.connect(fx.chains.se.in);
-        fx.chains.se.out.connect(this.mainGain);
+        fx.chains.se.out.connect(this.sePanner);
+        this.sePanner.connect(this.mainGain);
         // RESAMPLE 用：MASTERフェーダーの手前の音（BGM＋SE＋FX）を集めておく
         this.recBus = this.ctx.createGain();
-        fx.chains.bgm.out.connect(this.recBus);
-        fx.chains.se.out.connect(this.recBus);
+        this.bgmPanner.connect(this.recBus);
+        this.sePanner.connect(this.recBus);
         this.fx = fx;
         this.fxApplyRouting(0);
         this.loadFxWorklets();
@@ -8612,6 +8684,93 @@ registerProcessor('livepad-rec', LivepadRec);
           paint();
         }
       };
+    }
+
+    /** 左右の値をそろえる（−1〜1、0.01きざみ） */
+    function normalizePan(v) {
+      return typeof v === 'number' && isFinite(v) ? Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100 : 0;
+    }
+
+    function fmtPan(v) {
+      const n = Math.round(Math.abs(v) * 100);
+      return n === 0 ? 'C' : `${v < 0 ? 'L' : 'R'}${n}`;
+    }
+
+    /** MIXER の左右スライダー（−1〜1）。横にドラッグ、真ん中付近でカチッと止まる、ダブルタップ／ダブルクリックで真ん中 */
+    function createPanSlider(el, { value = 0, onInput }) {
+      el.innerHTML = '<div class="mixer-pan-thumb"></div>';
+      const thumb = el.firstChild;
+      el.setAttribute('role', 'slider');
+      el.setAttribute('aria-valuemin', '-100');
+      el.setAttribute('aria-valuemax', '100');
+      el.tabIndex = 0;
+      let cur = 0;
+      let lastTap = 0;
+      const SNAP = 0.06;   // 真ん中から ±6 以内は真ん中にする
+      const set = (v, emit) => {
+        cur = normalizePan(v);
+        el.style.setProperty('--p', String(cur));
+        el.classList.toggle('is-off-center', cur !== 0);
+        thumb.textContent = fmtPan(cur);
+        el.setAttribute('aria-valuenow', String(Math.round(cur * 100)));
+        el.setAttribute('aria-valuetext', cur === 0 ? '真ん中' : `${cur < 0 ? '左' : '右'}${Math.round(Math.abs(cur) * 100)}`);
+        if (emit && onInput) onInput(cur);
+      };
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        el.classList.add('is-dragging');
+        const startX = e.clientX;
+        const startVal = cur;
+        // 細いので、つまみの動く幅より長めにドラッグして端まで行く（真ん中から端まで 60px 以上）
+        const half = Math.max(60, (el.getBoundingClientRect().width - 32) / 2);
+        let moved = false;
+        const move = (ev) => {
+          const dx = ev.clientX - startX;
+          if (Math.abs(dx) > 3) moved = true;
+          if (!moved) return;
+          let v = startVal + dx / half;
+          if (Math.abs(v) < SNAP) v = 0;
+          if (v !== cur) set(v, true);
+        };
+        const up = () => {
+          el.classList.remove('is-dragging');
+          el.removeEventListener('pointermove', move);
+          el.removeEventListener('pointerup', up);
+          el.removeEventListener('pointercancel', up);
+          if (moved) { lastTap = 0; return; }
+          // 動かさずに2回続けて触った → 真ん中へ
+          const now = performance.now();
+          if (now - lastTap < 350) {
+            lastTap = 0;
+            if (cur !== 0) set(0, true);
+          } else {
+            lastTap = now;
+          }
+        };
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointercancel', up);
+      });
+
+      el.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 0.2 : 0.05;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { set(cur + step, true); e.preventDefault(); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { set(cur - step, true); e.preventDefault(); }
+        if (e.key === 'Home' || e.key === '0') { set(0, true); e.preventDefault(); }
+      });
+      el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY;
+        let v = cur + (d > 0 ? 0.05 : -0.05) * (e.shiftKey ? 4 : 1);
+        if (Math.abs(v) < 0.001) v = 0;
+        set(v, true);
+      }, { passive: false });
+
+      set(value, false);
+      return { set: (v) => set(v, false) };
     }
 
     // =========================================================================
@@ -11661,6 +11820,7 @@ registerProcessor('livepad-rec', LivepadRec);
     // DUCK（手動）と、ダッキング中のBGMフェーダー表示
     // =========================================================================
     const faderApi = {};
+    const panApi = {};   // MIXER の左右スライダー
     let bgmFaderDisplay = null;
 
     /** 実際に鳴っているBGM音量に合わせてBGMフェーダーのつまみを動かす（元の位置には黄色い印） */
@@ -12735,6 +12895,15 @@ registerProcessor('livepad-rec', LivepadRec);
       $('seVolValue').textContent = `${Math.round(state.seVolume * 100)}%`;
       $('bgmVolValue').textContent = `${Math.round(state.bgm.volume * 100)}%`;
       $('masterVolValue').textContent = `${Math.round(state.masterVolume * 100)}%`;
+      // 左右（PAN）
+      panApi.se = createPanSlider($('panSe'), {
+        value: state.sePan,
+        onInput: (v) => { state.sePan = v; audioEngine.setPan('se', v); storage.saveState(); }
+      });
+      panApi.bgm = createPanSlider($('panBgm'), {
+        value: state.bgmPan,
+        onInput: (v) => { state.bgmPan = v; audioEngine.setPan('bgm', v); storage.saveState(); }
+      });
       // 返し：上いっぱい＝0dB（配信と同じ）、下いっぱい＝-26dB
       faderApi.monitor = createVFader($('faderMonitor'), {
         value: Math.round((1 - state.obs.monitor.db / MONITOR_MIN_DB) * 100),
@@ -12862,6 +13031,10 @@ registerProcessor('livepad-rec', LivepadRec);
       audioEngine.setSeVolume(state.seVolume);
       audioEngine.setBgmVolume(state.bgm.volume);
       audioEngine.setMasterVolume(state.masterVolume);
+      if (panApi.se) panApi.se.set(state.sePan);
+      if (panApi.bgm) panApi.bgm.set(state.bgmPan);
+      audioEngine.setPan('se', state.sePan);
+      audioEngine.setPan('bgm', state.bgmPan);
       updateRepeatUI();
       updateXfadeUI();
       updateDuckingVisuals();
@@ -13547,6 +13720,8 @@ registerProcessor('livepad-rec', LivepadRec);
         if (typeof saved.masterVolume === 'number') state.masterVolume = saved.masterVolume;
         if (typeof saved.seVolume === 'number') state.seVolume = saved.seVolume;
         if (typeof saved.bgmVolume === 'number') state.bgm.volume = saved.bgmVolume;
+        state.sePan = normalizePan(saved.sePan);
+        state.bgmPan = normalizePan(saved.bgmPan);
         if (REPEAT_ORDER.includes(saved.bgmRepeat)) state.bgm.repeat = saved.bgmRepeat;
         else if (typeof saved.bgmLoop === 'boolean') state.bgm.repeat = saved.bgmLoop ? 'one' : 'all';
         if (typeof saved.bgmCrossfade === 'boolean') state.bgm.crossfade = saved.bgmCrossfade;
