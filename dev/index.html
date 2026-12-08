@@ -3155,7 +3155,7 @@
     // YouTubeのコメントで鳴らす：まだテスト版だけ（公開版では入口を隠す。true にすると公開版にも出る）
     const YT_ENABLED = IS_DEV;
     document.documentElement.classList.toggle('no-yt', !YT_ENABLED);
-    const APP_BUILD = '2026.12.09-0157';   // ビルドしたとき日時とコミットに置き換わる（_tools/build.py）
+    const APP_BUILD = '2026.12.09-0257';   // ビルドしたとき日時とコミットに置き換わる（_tools/build.py）
 
     // 端末の種類。OBS連携は、OBSが動くPC（Windows・Mac・Linux）で開いたときだけ出す
     //   iPhone・iPad・Android・Chromebook からは、https のページから別の機械のOBS（ws://）へはつなげない
@@ -5826,7 +5826,8 @@ registerProcessor('livepad-rec', LivepadRec);
             '<b>くくらない言葉は、含まれていれば鳴ります</b>：<b>888</b> なら「888」「88888888」「拍手888」で鳴り、「88」では鳴りません。<b>👏</b> なら 👏 が入ったコメントで鳴ります',
             '「草」「w」のような短い言葉をくくらずに書くと、たくさんのコメントに反応します。狙った言葉だけにしたいときは " " でくくってください',
             '1回だけ鳴らします（GATE・TOGGLE のパッドも繰り返しません）。OBS ACTION は動かしません',
-            '連打の対策：同じパッドは鳴ったあと数秒、同じ人のコメントは数秒あけます（秒数は変えられます）',
+            '1つのコメントに、いくつかのパッドの言葉が入っていたら、<b>コメントに出てきた順に3つまで</b>同時に鳴らします。今開いているタブのパッドを優先し、同じ名前のパッドは二重に鳴らしません',
+            '連打の対策：同じパッドは鳴ったあと数秒、同じ人のコメントは数秒あけます（秒数は変えられます）。1つのコメントで何個鳴っても、同じ人は1回と数えます',
             'つなぐ前に書かれたコメントでは鳴りません',
             '「同じパッドは何秒あける」「同じ人は何秒あける」は、YouTube と Twitch で共通です'
           ] },
@@ -10493,25 +10494,49 @@ registerProcessor('livepad-rec', LivepadRec);
       return list.filter(w => w.word);
     }
 
-    /** コメントに合うパッド（「コメントで鳴らす」がオンのもの）。今のタブを先に探す */
-    function ytFindPad(text) {
+    /** 1つのコメントで同時に鳴らすパッドの数の上限 */
+    const CHAT_MAX_PADS = 3;
+
+    /** コメントに合うパッド（「コメントで鳴らす」がオンのもの）を、コメントに出てきた順に並べて返す。
+        今のタブに合うものがあればそのタブだけ、なければほかのタブから。同じ名前のパッドは1つにする */
+    function ytFindPads(text) {
       const c = ytNorm(text);
       const c2 = c.replace(/w+$/, '');   // 「拍手ｗｗ」の w は笑いなので外しても比べる
       const cSym = ytNormSym(text);
-      if (!c && !cSym) return null;
-      const hit = (pad) => {
-        if (!pad.commentTrigger || pad.sourceType === 'empty') return false;
-        return ytPadWords(pad).some(({ word, exact }) => {
+      if (!c && !cSym) return [];
+      // そのパッドの言葉がコメントのどこに出てくるか（完全一致は 0、合わなければ -1）
+      const posOf = (pad) => {
+        if (!pad.commentTrigger || pad.sourceType === 'empty') return -1;
+        let best = -1;
+        ytPadWords(pad).forEach(({ word, exact }) => {
+          let pos = -1;
           const w = ytNorm(word);
-          if (w) return exact ? (ytWordHit(c, w) || ytWordHit(c2, w)) : c.includes(w);
-          // 絵文字・記号だけの言葉は、絵文字を残した形で比べる
-          const ws = ytNormSym(word);
-          if (!ws) return false;
-          return exact ? ytWordHit(cSym, ws) : cSym.includes(ws);
+          if (w) pos = exact ? ((ytWordHit(c, w) || ytWordHit(c2, w)) ? 0 : -1) : c.indexOf(w);
+          else {
+            // 絵文字・記号だけの言葉は、絵文字を残した形で比べる
+            const ws = ytNormSym(word);
+            if (ws) pos = exact ? (ytWordHit(cSym, ws) ? 0 : -1) : cSym.indexOf(ws);
+          }
+          if (pos >= 0 && (best < 0 || pos < best)) best = pos;
         });
+        return best;
+      };
+      const pick = (pads) => {
+        const seen = new Set();
+        return pads.map((pad, i) => ({ pad, i, pos: posOf(pad) }))
+          .filter(h => h.pos >= 0)
+          .sort((a, b) => a.pos - b.pos || a.i - b.i)
+          .filter(({ pad }) => { const k = ytNorm(pad.name) || pad.id; if (seen.has(k)) return false; seen.add(k); return true; })
+          .map(h => h.pad);
       };
       const cur = state.banks[state.activeBankIndex];
-      return (cur && cur.pads.find(hit)) || state.banks.flatMap(b => b.pads).find(hit) || null;
+      const here = cur ? pick(cur.pads) : [];
+      return here.length ? here : pick(state.banks.filter(b => b !== cur).flatMap(b => b.pads));
+    }
+
+    /** コメントに合う最初のパッド（なければ null） */
+    function ytFindPad(text) {
+      return ytFindPads(text)[0] || null;
     }
 
     function ytCommentPads() {
@@ -10638,20 +10663,25 @@ registerProcessor('livepad-rec', LivepadRec);
         src：'yt'／'tw'、who：人を見分ける ID、name：表示名 */
     function chatOnComment(src, text, who, name) {
       if (!text) return;
-      const pad = ytFindPad(text);
-      if (!pad) return;
+      const found = ytFindPads(text);
+      if (!found.length) return;
       const now = Date.now();
-      if (now - (chat.padLast.get(pad.id) || 0) < state.ytChat.padCooldown * 1000) return;
+      // 同じ人：1つのコメントで何個鳴っても1回と数える
       const key = who ? `${src}:${who}` : '';
       if (key && now - (chat.userLast.get(key) || 0) < state.ytChat.userCooldown * 1000) return;
-      chat.padLast.set(pad.id, now);
+      // 同じパッド：パッドごとに。鳴らせるものを、コメントに出てきた順に上限まで
+      const play = found.filter(pad => now - (chat.padLast.get(pad.id) || 0) >= state.ytChat.padCooldown * 1000).slice(0, CHAT_MAX_PADS);
+      if (!play.length) return;
       if (key) chat.userLast.set(key, now);
-      // コメントでは1回だけ鳴らす（GATE・TOGGLE も繰り返さない）
-      audioEngine.triggerPadDown({ ...pad, mode: '1-SHOT', retrigger: pad.mode === '1-SHOT' ? pad.retrigger : 'CUT' });
       const nm = name || '視聴者';
-      chat.log.unshift({ at: now, pad: pad.name, who: nm, src });
+      play.forEach((pad) => {
+        chat.padLast.set(pad.id, now);
+        // コメントでは1回だけ鳴らす（GATE・TOGGLE も繰り返さない）
+        audioEngine.triggerPadDown({ ...pad, mode: '1-SHOT', retrigger: pad.mode === '1-SHOT' ? pad.retrigger : 'CUT' });
+        chat.log.unshift({ at: now, pad: pad.name, who: nm, src });
+      });
       chat.log.length = Math.min(chat.log.length, 8);
-      showToast(`コメント「${pad.name}」で鳴らしました（${src === 'tw' ? 'Twitch' : 'YouTube'}・${nm}）`);
+      showToast(`コメント${play.map(p => `「${p.name}」`).join('')}で鳴らしました（${src === 'tw' ? 'Twitch' : 'YouTube'}・${nm}）`);
       renderYt();
     }
 
