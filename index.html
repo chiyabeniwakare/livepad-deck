@@ -1004,6 +1004,19 @@
     }
     .edit-rec-open { height: auto; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .rec-arm-btn:hover, .edit-rec-open:hover { border-color: rgba(248,113,113,.6); }
+    /* 編集画面：パッドの音をファイルとして取り出す（DOWNLOAD） */
+    .edit-src-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .edit-src-row > #editSourceName { flex: 1; min-width: 0; }
+    .edit-dl-btn {
+      flex: none; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 800; letter-spacing: .08em; color: rgb(var(--n-cbd5e1));
+      background: rgb(var(--n-11141b)); border: 1px solid rgb(var(--n-2a3242));
+      transition: border-color .12s ease, color .12s ease;
+    }
+    .edit-dl-btn[hidden] { display: none; }
+    .edit-dl-btn svg { width: 12px; height: 12px; flex: none; }
+    .edit-dl-btn:hover:not(:disabled) { border-color: rgba(52,211,153,.6); color: #a7f3d0; }
+    .edit-dl-btn:disabled { opacity: .45; cursor: not-allowed; }
     .rec-arm-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,.7); flex: none; }
     .rec-arm-btn.is-on { color: #fff; background: #dc2626; border-color: #f87171; box-shadow: 0 0 12px rgba(239,68,68,.5); }
     .rec-arm-btn.is-on .rec-arm-dot { background: #fff; box-shadow: none; animation: recBlink 1s steps(2, start) infinite; }
@@ -2421,7 +2434,10 @@
               <span id="editSourceBadge" class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-accent-500/20 text-accent-300 border border-accent-500/40">SYNTH</span>
             </span>
           </div>
-          <div id="editSourceName" class="text-xs text-slate-400 truncate">内蔵シンセ: applause</div>
+          <div class="edit-src-row">
+            <div id="editSourceName" class="text-xs text-slate-400 truncate">内蔵シンセ: applause</div>
+            <button id="btnPadDownload" type="button" class="edit-dl-btn" hidden title="このパッドの音をファイルとして取り出す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7 10l5 5 5-5"></path><path d="M5 20h14"></path></svg>DOWNLOAD</button>
+          </div>
           <div class="flex items-center gap-2 flex-wrap">
             <label class="px-3 py-1.5 rounded-lg bg-accent-500 hover:bg-accent-400 text-slate-950 text-xs font-bold cursor-pointer transition-colors">
               ファイルを選択 (MP3/WAV/M4A)
@@ -3128,7 +3144,7 @@
     // YouTubeのコメントで鳴らす：まだテスト版だけ（公開版では入口を隠す。true にすると公開版にも出る）
     const YT_ENABLED = IS_DEV;
     document.documentElement.classList.toggle('no-yt', !YT_ENABLED);
-    const APP_BUILD = '2026.12.09-0056';   // ビルドしたとき日時とコミットに置き換わる（_tools/build.py）
+    const APP_BUILD = '2026.12.14-2157';   // ビルドしたとき日時とコミットに置き換わる（_tools/build.py）
 
     // 端末の種類。OBS連携は、OBSが動くPC（Windows・Mac・Linux）で開いたときだけ出す
     //   iPhone・iPad・Android・Chromebook からは、https のページから別の機械のOBS（ws://）へはつなげない
@@ -5902,6 +5918,7 @@ registerProcessor('livepad-rec', LivepadRec);
             '頭と最後の無音は自動で切ります。もう音が入っているパッドは、1回目に押すと「HOLD AGAIN TO OVERWRITE」が出て、もう一度押している間に上書きで録音します',
             '初めてマイクを使うときは許可の確認が出ます。許可する前に指を離していたら録音はせず、もう一度押している間に録音します',
             'パッドの ✎（編集画面）にも <b>REC</b> があり、<b>HOLD TO REC</b> を押している間だけ録音して、試聴してから保存できます。編集画面の波形の左右のつまみで、始まりと終わりを詰められます（読み込んだファイルも同じ。保存したときに反映）',
+            '録った音は、パッドの ✎ の「音源ファイル」にある <b>DOWNLOAD</b> でファイルとして取り出せます（読み込んだ音も同じ。ファイル名はパッドの名前）。iPhone・iPad は共有の画面が開くので、「ファイルに保存」などを選びます。保存する前の新しい録音は、保存してから取り出せます',
             'Esc か × で待機をやめます（PANIC にはなりません）'
           ] }
         ]
@@ -11386,6 +11403,7 @@ registerProcessor('livepad-rec', LivepadRec);
         pendingFile: null,
         obs: Object.assign({ type: 'none', scene: '', source: '', sec: 3 }, pad.obs || {})
       };
+      padDlPrefetch(pad.sourceType === 'file' ? pad.fileId : null);
 
       document.getElementById('editPadName').value = state.editDraft.name;
       document.getElementById('editPadVol').value = state.editDraft.volume;
@@ -11416,6 +11434,82 @@ registerProcessor('livepad-rec', LivepadRec);
       trimUi.key = '';
       state.editingPad = null;
       state.editDraft = null;
+      padDlPrefetch(null);
+    }
+
+    // ---- 編集画面：パッドの音をファイルとして取り出す（DOWNLOAD） ----
+    //   取り出すのは保存済みの音（そのパッドで今鳴っている音）だけ。保存前の新しい録音・ファイルは、保存してから
+    //   iPhone・iPad は共有シート（ファイルに保存・AirDrop など）、それ以外は普通のダウンロード
+    //   共有シートは押した直後でないと開けないので、編集画面を開いたときに中身を読んでおく
+    const padDl = { fileId: null, rec: null };
+    const AUDIO_EXT_BY_TYPE = {
+      'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3',
+      'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/webm': 'webm', 'audio/flac': 'flac'
+    };
+
+    function padDlPrefetch(fileId) {
+      padDl.fileId = fileId || null;
+      padDl.rec = null;
+      if (!fileId) return;
+      storage.getAudioFile(fileId)
+        .then(rec => { if (padDl.fileId === fileId) padDl.rec = rec; })
+        .catch(() => { /* 押したときにもう一度読む */ });
+    }
+
+    /** ファイル名：パッドの名前（使えない記号は「-」）。録ったまま名前を変えていない・名前がないときは日時入りの元の名前 */
+    function padDlFileName(padName, rec) {
+      const orig = (rec && rec.name) || '';
+      const m = orig.match(/\.([A-Za-z0-9]{1,5})$/);
+      const ext = m ? m[1].toLowerCase() : (AUDIO_EXT_BY_TYPE[String((rec && rec.type) || '').split(';')[0].trim()] || 'wav');
+      const safe = (x) => String(x).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/[\s.]+$/, '').trim();
+      const name = String(padName || '').trim();
+      const base = (!name || /^(REC|RESAMPLE) \d{1,2}:\d{2}$/.test(name)) ? orig.replace(/\.[^/.]+$/, '') : name;
+      return `${safe(base) || 'livepad'}.${ext}`;
+    }
+
+    function renderPadDownloadBtn() {
+      const d = state.editDraft;
+      const btn = $('btnPadDownload');
+      if (!btn || !d) return;
+      btn.hidden = !(d.pendingFile || (d.sourceType === 'file' && d.fileId));
+      btn.disabled = !!d.pendingFile;
+      btn.title = d.pendingFile ? '保存してからダウンロードできます' : 'このパッドの音をファイルとして取り出す';
+    }
+
+    async function padDownload() {
+      const d = state.editDraft;
+      if (!d || d.pendingFile || d.sourceType !== 'file' || !d.fileId) return;
+      let rec = padDl.fileId === d.fileId ? padDl.rec : null;
+      if (!rec) rec = await storage.getAudioFile(d.fileId);
+      if (!rec || !rec.data) {
+        showToast('この端末に音のファイルが見つかりません');
+        return;
+      }
+      const name = padDlFileName($('editPadName').value, rec);
+      const file = new File([rec.data], name, { type: rec.type || 'audio/wav' });
+      if (DEVICE_OS === 'ios' && navigator.share && navigator.canShare) {
+        let can = false;
+        try { can = navigator.canShare({ files: [file] }); } catch (e) { can = false; }
+        if (can) {
+          try {
+            await navigator.share({ files: [file] });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;   // 共有の画面を閉じただけ
+            console.warn('共有できませんでした。ダウンロードにします:', err);
+          }
+        }
+      }
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      showToast(`「${name}」をダウンロードしました`);
     }
 
     // ---- 編集画面の録音 ----
@@ -11697,6 +11791,7 @@ registerProcessor('livepad-rec', LivepadRec);
         badge.className = 'text-[11px] font-mono-num px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
         srcName.textContent = '未設定（ファイルを選択してください）';
       }
+      renderPadDownloadBtn();
 
       document.querySelectorAll('.mode-opt-btn').forEach(btn => {
         const active = btn.dataset.mode === d.mode;
@@ -13315,6 +13410,8 @@ registerProcessor('livepad-rec', LivepadRec);
         }
         updateEditModalUI();
       });
+
+      $('btnPadDownload').addEventListener('click', padDownload);
 
       document.getElementById('btnRevertSynth').addEventListener('click', () => {
         if (!state.editDraft) return;
