@@ -724,6 +724,9 @@
     #padGrid[data-density="xs"] .pad-edit-btn { width: 20px; height: 20px; }
     #padGrid[data-density="xs"] .sampler-pad { padding: 4px 6px; }
     #padGrid[data-density="xs"] .pad-name { --name-max: 12px; }
+    /* 小さいパッド（iPhone の 4×4 など）：右上の ✎ の分だけ名前を左に寄せ、文字の大きさもその幅で決める */
+    #padGrid[data-density="xs"] .pad-center { padding: 0 22px 0 2px; }
+    #padGrid[data-density="xs"] .pad-name { margin-inline: 0; font-size: clamp(10px, calc((92cqi - 30px) / var(--name-len, 4)), var(--name-max)); }
     #padGrid[data-density="xs"] .sampler-pad.has-grip { padding-top: 12px; }
     #padGrid[data-density="xs"] .pad-grip { height: 9px; }
     #padGrid[data-density="xs"] .pad-top { top: 12px; }
@@ -1511,7 +1514,8 @@
       /* パッドの ✎ は見た目も大きく（押せる範囲は広げない：まわりはパッド本体なので、鳴らしたいのに編集が開くのを防ぐ） */
       #padGrid .pad-edit-btn { width: 32px; height: 32px; }
       #padGrid .pad-edit-btn svg { width: 15px; height: 15px; }
-      #padGrid[data-density="xs"] .pad-edit-btn { width: 26px; height: 26px; }
+      #padGrid[data-density="xs"] .pad-edit-btn { width: 22px; height: 22px; }
+      #padGrid[data-density="xs"] .pad-edit-btn svg { width: 12px; height: 12px; }
       @container (max-width: 100px) {
         #padGrid .pad-edit-btn { width: 28px; height: 28px; }
       }
@@ -1985,16 +1989,6 @@
           LIVEPAD <span class="text-accent-400">DECK</span>
         </span>
         <span id="devBadge" class="dev-badge hidden" title="テスト版です。保存データとGoogleドライブのフォルダは公開版と別です">DEV</span>
-      </div>
-
-      <!-- 中央：レイアウト切替 (iPad 4x4 / iPhone 4x2) -->
-      <div class="flex items-center bg-[rgb(var(--n-0b0d11))] p-0.5 rounded-lg border border-[rgb(var(--n-262c3a))] shrink-0">
-        <button id="btnLayoutIpad" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-bold transition-all bg-accent-500/20 text-accent-300 border border-accent-500/40">
-          iPad 4×4
-        </button>
-        <button id="btnLayoutIphone" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-bold transition-all text-slate-400 hover:text-slate-200 border border-transparent">
-          iPhone 4×2
-        </button>
       </div>
 
       <!-- 右：Wake Lock / Performance Lock / Settings -->
@@ -3464,7 +3458,7 @@
 
     // アプリ状態
     const state = {
-      layoutMode: window.innerWidth < 900 ? 'iphone' : 'ipad',
+      layoutMode: 'ipad',   // パッドはどの端末でも16個（4×4）。iPhone 4×2 の表示はやめた（2026-12-19）
       perfLock: false,
       wakeLockActive: false,
       activeBankIndex: 0,
@@ -6012,7 +6006,7 @@ registerProcessor('livepad-rec', LivepadRec);
         title: 'SE DECK',
         intro: '効果音（SE）を割り当てて鳴らすパッドです。',
         sections: [
-          { name: 'PADS', fig: 'seKeys', text: 'パッドをタップすると鳴ります。PCではキーボードでも鳴らせます（iPhone 4×2 のときは上の2段）。キーの並びは ⚙ の設定で <b>STANDARD</b>（1234 / QWER / ASDF / ZXCV）と <b>NUMPAD</b>（テンキー）を切り替えられ、各パッドの左下に担当のキーが出ます。右上の ✎ で音源・名前・再生モード・色・音量を変えられ、音声ファイルをパッドへドラッグ＆ドロップしても登録できます。' },
+          { name: 'PADS', fig: 'seKeys', text: 'パッドをタップすると鳴ります。PCではキーボードでも鳴らせます。キーの並びは ⚙ の設定で <b>STANDARD</b>（1234 / QWER / ASDF / ZXCV）と <b>NUMPAD</b>（テンキー）を切り替えられ、各パッドの左下に担当のキーが出ます。右上の ✎ で音源・名前・再生モード・色・音量を変えられ、音声ファイルをパッドへドラッグ＆ドロップしても登録できます。' },
           { name: 'PLAY MODE', fig: 'playMode', text: [
             '<b>1-SHOT</b>：押すと最後まで鳴る',
             '<b>GATE</b>：押している間だけ鳴る',
@@ -9907,7 +9901,7 @@ registerProcessor('livepad-rec', LivepadRec);
             }
           </div>
 
-          <div class="relative z-10 flex-1 flex items-center justify-center text-center px-1 min-h-0">
+          <div class="pad-center relative z-10 flex-1 flex items-center justify-center text-center px-1 min-h-0">
             <span class="pad-name${isIphone ? ' is-iphone' : ''} font-extrabold leading-tight line-clamp-2 ${isEmpty ? 'text-slate-500' : 'text-slate-100 drop-shadow'}" style="--name-len: ${padNameLen(isEmpty ? '+ Add Sounds' : pad.name)}">
               ${isEmpty ? '+ Add Sounds' : pad.name}
             </span>
@@ -13572,17 +13566,7 @@ registerProcessor('livepad-rec', LivepadRec);
 
     function applyLayoutUI() {
       const shell = document.getElementById('deviceShell');
-      const btnIpad = document.getElementById('btnLayoutIpad');
-      const btnIphone = document.getElementById('btnLayoutIphone');
-      if (state.layoutMode === 'ipad') {
-        shell.classList.remove('mode-iphone');
-        btnIpad.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-bold transition-all bg-accent-500/20 text-accent-300 border border-accent-500/40';
-        btnIphone.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-bold transition-all text-slate-400 hover:text-slate-200 border border-transparent';
-      } else {
-        shell.classList.add('mode-iphone');
-        btnIphone.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-bold transition-all bg-accent-500/20 text-accent-300 border border-accent-500/40';
-        btnIpad.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-bold transition-all text-slate-400 hover:text-slate-200 border border-transparent';
-      }
+      shell.classList.toggle('mode-iphone', state.layoutMode === 'iphone');
       applyResponsiveLayout();
       setTimeout(applyResponsiveLayout, 320);   // 枠の大きさが変わるアニメーションの後にもう一度
     }
@@ -13850,19 +13834,6 @@ registerProcessor('livepad-rec', LivepadRec);
 
     function bindEvents() {
       bindSyncEvents();
-
-      document.getElementById('btnLayoutIpad').addEventListener('click', () => {
-        state.layoutMode = 'ipad';
-        applyLayoutUI();
-        renderPads();
-        storage.saveState();
-      });
-      document.getElementById('btnLayoutIphone').addEventListener('click', () => {
-        state.layoutMode = 'iphone';
-        applyLayoutUI();
-        renderPads();
-        storage.saveState();
-      });
 
       document.getElementById('btnWakeLock').addEventListener('click', toggleWakeLock);
 
@@ -14468,7 +14439,7 @@ registerProcessor('livepad-rec', LivepadRec);
         if (typeof saved.bgmCrossfade === 'boolean') state.bgm.crossfade = saved.bgmCrossfade;
         state.bgm.xfadeSec = normalizeXfadeSec(saved.bgmXfadeSec);
         if (typeof saved.duckingEnabled === 'boolean') state.ducking.enabled = saved.duckingEnabled;
-        if (saved.layoutMode) state.layoutMode = saved.layoutMode;
+        // 前に保存した layoutMode（iPhone 4×2）は使わない：どの端末でも16個
         if (saved.themeColor && THEMES[saved.themeColor]) state.themeColor = saved.themeColor;
         if (TONES.some(t => t.id === saved.tone)) state.tone = saved.tone;
         if (typeof saved.toneTint === 'boolean') state.toneTint = saved.toneTint;
