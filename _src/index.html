@@ -3226,7 +3226,7 @@
     const APP_CHANNEL = (/\/dev(\/|\/index\.html)?$/.test(location.pathname) || new URLSearchParams(location.search).has('dev')) ? 'dev' : 'prod';
     const IS_DEV = APP_CHANNEL === 'dev';
     // YouTubeのコメントで鳴らす：まだテスト版だけ（公開版では入口を隠す。true にすると公開版にも出る）
-    const YT_ENABLED = IS_DEV;
+    const YT_ENABLED = true;   // 公開版でもコメント連動（YouTube・Twitch）を出す（2026-12-18）
     document.documentElement.classList.toggle('no-yt', !YT_ENABLED);
     const APP_BUILD = '__APP_BUILD__';   // ビルドしたとき日時とコミットに置き換わる（_tools/build.py）
 
