@@ -45,6 +45,7 @@ def build_dev():
     DEV_DIR.mkdir(exist_ok=True)
     (DEV_DIR / 'index.html').write_text(out, encoding='utf-8')
     shutil.copyfile(ROOT / 'privacy.html', DEV_DIR / 'privacy.html')
+    shutil.copyfile(ROOT / 'terms.html', DEV_DIR / 'terms.html')
     # OBS の中に置く受け取り用ページ（LIVEPAD DECK の音を OBS に直接届ける）
     shutil.copyfile(ROOT / '_src' / 'obs-audio.html', DEV_DIR / 'obs-audio.html')
     # ホーム画面のアイコン：テスト版は DEV の印付き
