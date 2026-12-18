@@ -6902,6 +6902,28 @@ registerProcessor('livepad-rec', LivepadRec);
         }
       }
 
+      /** パッド・BGMが使っているのにこの端末に無い音を、ドライブからダウンロードする。取れなかった数を返す */
+      async downloadMissing() {
+        const have = new Set(await storage.listAudioIds());
+        const need = referencedFileIds().filter(id => !have.has(id) && this.meta.fileMap[id]);
+        let failed = 0;
+        for (let i = 0; i < need.length; i++) {
+          const id = need[i];
+          const info = this.meta.fileMap[id];
+          this.setStatus('syncing', `ダウンロード ${i + 1}/${need.length}`);
+          try {
+            const data = await this.downloadAudio(info.driveId);
+            await storage.putAudioRecord({ id, name: info.name, type: info.type || 'audio/mpeg', data });
+            audioEngine.bufferCache.delete(id);
+          } catch (e) {
+            if (e instanceof DriveAuthError) throw e;
+            console.warn('download failed', id, e);
+            failed++;
+          }
+        }
+        return failed;
+      }
+
       /** ドライブの設定と音声を、この端末に反映 */
       async pull(remote) {
         if (state.bgm.isPlaying) audioEngine.stopBgm(0.1);
@@ -6910,21 +6932,7 @@ registerProcessor('livepad-rec', LivepadRec);
           applySyncData(remote.data || {});
           undoClear();   // ドライブのデータに入れ替わったので、それまでの操作は戻せない
           this.meta.fileMap = { ...(remote.files || {}) };
-          const have = new Set(await storage.listAudioIds());
-          const need = referencedFileIds().filter(id => !have.has(id) && this.meta.fileMap[id]);
-          for (let i = 0; i < need.length; i++) {
-            const id = need[i];
-            const info = this.meta.fileMap[id];
-            this.setStatus('syncing', `ダウンロード ${i + 1}/${need.length}`);
-            try {
-              const data = await this.downloadAudio(info.driveId);
-              await storage.putAudioRecord({ id, name: info.name, type: info.type || 'audio/mpeg', data });
-              audioEngine.bufferCache.delete(id);
-            } catch (e) {
-              if (e instanceof DriveAuthError) throw e;
-              console.warn('download failed', id, e);
-            }
-          }
+          this.lastMissing = await this.downloadMissing();
           await storage.saveState();
           refreshAllFromState();
         } finally {
@@ -6978,16 +6986,20 @@ registerProcessor('livepad-rec', LivepadRec);
             else action = 'push';
           }
 
+          this.lastMissing = 0;
           if (action === 'pull') {
             await this.pull(remote);
             showToast('Googleドライブの内容を読み込みました');
           } else {
+            // 前の同期で取りこぼした音があれば、ここで取り直す
+            if (remote) this.lastMissing = await this.downloadMissing();
             await this.flushFiles();
             if (this.meta.dirty || !remote || action === 'push-force') await this.pushSettings();
           }
           this.meta.linked = true;
           await this.saveMeta();
           this.setStatus('synced');
+          if (this.lastMissing) showToast(`${this.lastMissing}個の音をダウンロードできませんでした。もう一度同期してください`);
         } catch (e) {
           this.handleError(e);
         } finally {
@@ -7282,9 +7294,17 @@ registerProcessor('livepad-rec', LivepadRec);
             for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
           }
         }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume();
+        // iPhone は裏に回る・ほかのアプリが音を使うと 'interrupted'（中断）になることがある。それも戻す
+        if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+          this.ctx.resume().catch(() => {});
         }
+      }
+
+      /** 音の仕組みが止まっていたら動かす（最大 maxMs 待つ） */
+      async ensureRunning(maxMs = 1500) {
+        const ctx = this.ctx;
+        if (!ctx || ctx.state === 'running' || ctx.state === 'closed') return;
+        try { await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, maxMs))]); } catch (e) { /* 次の操作でもう一度 */ }
       }
 
       /** 返し（スピーカー・ヘッドホン）：active のときだけ、返す音（BGM・SE）と大きさを効かせる。それ以外は配信と同じ音 */
@@ -7921,7 +7941,26 @@ registerProcessor('livepad-rec', LivepadRec);
         if (this.bufferCache.has(fileId)) return this.bufferCache.get(fileId);
         const record = await storage.getAudioFile(fileId);
         if (!record || !record.data) return null;
-        const buffer = await this.ctx.decodeAudioData(record.data.slice(0));
+        // 止まった状態で読むと失敗したり返ってこなかったりするので、動かしてから読む。失敗したら1回だけやり直す
+        const decode = () => Promise.race([
+          this.ctx.decodeAudioData(record.data.slice(0)),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('decode timeout')), 10000))
+        ]);
+        let buffer;
+        try {
+          await this.ensureRunning();
+          buffer = await decode();
+        } catch (e1) {
+          console.warn('音の読み込みをやり直します:', record.name, e1);
+          await this.ensureRunning();
+          try {
+            buffer = await decode();
+          } catch (e2) {
+            const err = new Error('decode failed: ' + (e2 && e2.message));
+            err.lpFileName = record.name || '';
+            throw err;
+          }
+        }
         this.bufferCache.set(fileId, buffer);
         return buffer;
       }
@@ -8047,6 +8086,7 @@ registerProcessor('livepad-rec', LivepadRec);
           } catch (err) {
             console.error(err);
             removeThisVoice();
+            showToast(err && err.lpFileName ? `この音を読み込めませんでした（${err.lpFileName}）` : 'この音を読み込めませんでした');
           }
           return;
         }
@@ -8370,6 +8410,7 @@ registerProcessor('livepad-rec', LivepadRec);
             console.error(err);
             fadeOld();
             this.stopBgm(0.05);
+            showToast(err && err.lpFileName ? `この曲を読み込めませんでした（${err.lpFileName}）` : 'この曲を読み込めませんでした');
             return;
           }
         }
@@ -13828,6 +13869,7 @@ registerProcessor('livepad-rec', LivepadRec);
       // 画面を閉じる・裏に回る時、ネットが戻った時に未送信の変更を送る
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden' && driveSync.meta.dirty) driveSync.flush();
+        if (document.visibilityState === 'visible') audioEngine.ensureRunning();   // iPhone：裏から戻ったとき
       });
       window.addEventListener('online', () => driveSync.scheduleFlush(500));
     }
